@@ -990,7 +990,7 @@ function renderClass(){if(!cur||!NM)return;{const L=$('line');if(L&&!$('lineHold
   $('clsC').innerHTML=`<div class="cph">${badge(k.o)}<h2>Career${H?'':' on the mound'}</h2><span class="ov">${clampO(k.o)}</span></div>
    <div class="cells">${[['Seasons',S.length,`${y0}–${String(y1).slice(2)}`],['Peak',Math.round(k.peak),'best 7 average'],['Longevity',`+${k.bonus.toFixed(1)}`,`${Math.max(0,S.length-7)} more seasons`],['Rank',ALL?`${(above(ALL.rank[kind],k.o)+1).toLocaleString()} / ${ALL.rank[kind].length.toLocaleString()}`:'…',H?'hitter careers':'pitcher careers']].map(([a,b,c])=>`<div><span>${a}</span><b>${b}</b><em>${c}</em></div>`).join('')}</div>
    ${arcChart(S,cur.y)}
-   <div class="cstr"><span class="cl2">Best ${best.length} season${best.length>1?'s':''} vs typical</span>${pk.skills.map((k,j)=>({l:SKL[k],d:pk.d[j]})).concat(H&&pk.spd?[{l:'Speed',d:pk.spd.d}]:[]).filter(x=>Math.round(x.d*1000)!==0).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).map(x=>`<span class="ch ${x.d>0?'post':'negt'}">${x.l} ${pts(x.d)}</span>`).join('')}<span class="ch net ${pk.total>=0?'post':'negt'}">Net ${pts(pk.total)}</span>${cdef?`<span class="ch">${cdef.pos} spot ${cdef.d>0?'+':'−'}${Math.abs(Math.round(cdef.d*10)/10)} ovr</span>`:''}</div>${alt}`;
+   ${alt}`;
   const al=$('altSide');if(al)al.onclick=()=>{const b=OS.slice().sort((a,b)=>b.o-a.o)[0];pick(cur.id,b.y,oth)}}
 $('clsC').addEventListener('click',e=>{const b=e.target.closest('#arc button');if(b&&cur)pick(cur.id,+b.dataset.y,cur.kind)});
 // career arc: one bar per season on tier bands, gaps for missing years
