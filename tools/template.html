@@ -81,6 +81,9 @@ button,select,input{font:inherit;color:inherit}
 .cardbox.rev .plate{animation:pop .5s 1.1s cubic-bezier(.2,1.8,.4,1) both}@keyframes pop{from{transform:scale(0) rotate(-20deg)}}
 .cardbox.rev .tierchip{animation:pop .45s 1.3s cubic-bezier(.2,1.8,.4,1) both}
 .cardbox.rev .scene svg{animation:fade .5s .4s both}
+.pc{display:grid;gap:12px;margin-top:8px}.pcr{display:grid;gap:4px}.pcr.rtg{border-top:1px dashed var(--line);padding-top:10px}.pct{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}.pct b{font-size:16px;font-variant-numeric:tabular-nums}.pcb{position:relative;height:10px;border-radius:5px;background:var(--line)}.pcb i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}.pcb:after{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--mut);opacity:.6}.pcr small{font-size:12.5px;color:var(--mut)}.pcr small em{font-style:normal;opacity:.85}
+.wsum{margin:6px 0 10px;display:grid;gap:2px}.wsum b{font-size:16px;font-variant-numeric:tabular-nums}.wsum span{font-size:13px;color:var(--mut)}.pcr small b{color:var(--ink);font-weight:600}
+.ebh{font-size:13px;color:var(--mut);margin:12px 0 4px;line-height:1.4}.dl .eb{position:static;font-size:13px;margin-left:4px;white-space:nowrap}
 .rp.rev i[data-b]{animation:grow .6s 1.2s cubic-bezier(.2,1,.4,1) both;transform-origin:left}@keyframes grow{from{transform:scaleX(0)}}
 </style>
 <header class="band top"><div class="wrap">
@@ -155,7 +158,7 @@ input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--tier)}
 
 <style>
 .bench{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(10px,2vw,20px) clamp(14px,3vw,40px);align-items:stretch}
-.bench .line{grid-column:1/-1}
+.bench .line,.bench .adj{grid-column:1/-1}#lineSlot{margin-top:12px}#lineSlot .line{margin:0}.adj{margin:0}.adj>summary{min-height:44px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--ink);background:var(--panel);border-radius:12px;padding:0 14px;cursor:pointer;list-style:none}.adj>summary::-webkit-details-marker{display:none}.adj>summary:after{content:'+';margin-left:auto;font-size:20px;font-weight:600;color:var(--mut)}.adj[open]>summary:after{content:'−'}.adj[open]>summary{border-radius:12px 12px 0 0}.adj .ctl{border-radius:0 0 12px 12px;padding-top:2px}
 .qp{display:flex;flex-direction:column}.qp .grid1{flex:1;align-content:space-between}
 @media(max-width:760px){.bench{grid-template-columns:minmax(0,44%) minmax(0,1fr);gap:10px}}
 .qp{padding:12px 14px!important}.qp h3{font-size:20px!important;margin-bottom:2px!important}.qp .rr .t{font-size:15px}.qp .grid1{display:grid;gap:5px}
@@ -298,7 +301,12 @@ input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--tier)}
 <main class="band" style="padding-top:10px"><div class="wrap bench">
  <div class="cardbox"><div class="vc" id="pt"><div class="foot">Loading…</div></div></div>
  <div class="rp qp" id="qp"></div>
- <div class="cells line" id="line"></div>
+ <details class="adj ctlband" id="adj"><summary>Adjust the card</summary><div class="ctl">
+ <div class="c"><div class="lab">Overall <b id="ovrV">–</b></div><input type="range" id="ovr" min="40" max="105" step="1" value="80" aria-label="Overall rating"></div>
+ <div class="c"><div class="lab">Release <b id="moV">–</b></div><input type="range" id="mo" min="0" max="12" step="1" value="0" aria-label="Release month"></div>
+ <div class="c"><div class="lab"><span id="valLab">Model value</span> <b id="valV">–</b></div><svg id="curve" class="curve" role="img" aria-label="Model value across overall ratings"></svg></div>
+</div><div class="rp" id="rp" style="margin-top:10px"></div></details>
+ <div id="lineHold" hidden><div class="cells line" id="line"></div></div>
 </div>
 <style>
 /* season and career class */
@@ -369,12 +377,6 @@ input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--tier)}
 .yx span{font-size:10px;color:var(--mut);text-align:center;overflow:visible;white-space:nowrap;justify-self:center;width:0;display:flex;justify-content:center}
 .alt{margin-top:10px;border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:34px;padding:0 12px;font-size:13px;font-weight:600;cursor:pointer}
 </style>
-<div class="ctlband" style="margin-top:12px"><div class="wrap ctl">
- <div class="c"><div class="lab">Overall <b id="ovrV">–</b></div><input type="range" id="ovr" min="40" max="105" step="1" value="80" aria-label="Overall rating"></div>
- <div class="c"><div class="lab">Release <b id="moV">–</b></div><input type="range" id="mo" min="0" max="12" step="1" value="0" aria-label="Release month"></div>
- <div class="c"><div class="lab"><span id="valLab">Model value</span> <b id="valV">–</b></div><svg id="curve" class="curve" role="img" aria-label="Model value across overall ratings"></svg></div>
-</div></div>
-<div class="wrap" style="margin-top:12px"><div class="rp" id="rp"></div></div>
 <div class="wrap cls"><section class="cp" id="clsS" aria-label="How the card plays"></section><section class="cp" id="clsC" aria-label="Career"></section></div>
 </main>
 <footer class="small mut" style="text-align:center;padding:18px 16px 28px;font-size:11px;line-height:1.5">Season statistics: Lahman Baseball Database / Chadwick Baseball Databank (CC BY-SA 3.0). Split statistics: the information used here was obtained free of charge from and is copyrighted by Retrosheet, www.retrosheet.org. WAR: Baseball-Reference.</footer>
@@ -667,6 +669,35 @@ function sideSeasons(id,kind){const out=[],src=kind==='H'?D.bat:D.pit,p=IDM.get(
   for(const y of p.yrs){if(!src[id+'|'+y])continue;const i=kind==='H'?hitInput(id,y):pitInput(id,y);if(!i)continue;out.push({y,i,...gradeOf(kind,i)})}return out}
 function profOf(kind,s){if(s.p)return s.p;const ov=profOvr(s.o);s.card=kind==='H'?hitCard(M,s.i,ov,CLASS_MO,'7'):pitCard(M,s.i,ov,CLASS_MO,'7');return s.p=kind==='H'?hitProfile(M,s.card,ov):pitProfile(M,s.card,ov)}
 // card strength: every row is the card's rating against the typical card at the same overall, then what that gap is worth
+// why the card has the shape it has: each rating's season stat as a percentile among full seasons of its era
+// (11-year window, hitters / starters / relievers apart; defense against the same position)
+let BYY=null;const EPC={};
+function eraPool(kind,grp,y){const key=kind+grp+y;if(EPC[key])return EPC[key];
+  if(!BYY){BYY={H:{},P:{}};for(const k in D.bat){const yy=+k.slice(k.indexOf('|')+1);(BYY.H[yy]??=[]).push(k)}for(const k in D.pit){const yy=+k.slice(k.indexOf('|')+1);(BYY.P[yy]??=[]).push(k)}}
+  const P={};const add=(m,v)=>{if(v!=null&&isFinite(v))(P[m]??=[]).push(v)};
+  for(let z=y-5;z<=y+5;z++)for(const k of BYY[kind][z]||[]){
+    if(kind==='H'){const r=D.bat[k],c=obj(D.BC,r[0]),s=hrates(c);if(!s||s.PA<fullPA(NM,z,r[r.length-1]))continue;
+      add('HR',s.HR);add('BB',s.BB);add('K',s.K);add('BABIP',s.BABIP);add('XB',s.XB);add('SPD',runOf(c)[0]);
+      const f=D.fld&&D.fld[k];if(f)for(const p of POSES){const g=gloveAt(f,p);if(g&&g.inn>=600)add('G:'+p,g.r)}}
+    else{const r=D.pit[k],c=obj(D.PC,r[0]);c.BF=c.BFP;const s=prates(c);if(!s)continue;const sp=s.GS/Math.max(1,s.G)>=.5;if((grp==='SP')!==sp)continue;
+      const G=fullPA(NM,z,r[r.length-1])/3.1,gsr=s.GS/Math.max(1,s.G),full=G*(gsr+(1-gsr)/3);if(s.IP<full)continue;
+      add('K',s.K);add('BB',s.BB);add('HR',s.HR);add('BABIP',s.BABIP);add('STA',sp?s.IP/Math.max(1,s.GS):s.IP/Math.max(1,s.G))}}
+  for(const m in P)P[m].sort((a,b)=>a-b);return EPC[key]=P}
+function eraPctOf(a,v,dir){if(!a||a.length<10)return null;let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;if(a[m]<v)lo=m+1;else hi=m}let e=lo;while(e<a.length&&a[e]===v)e++;
+  const below=(lo+(e-lo)/2)/a.length;return Math.max(0,Math.min(100,(dir>0?below:1-below)*100))}
+const ordn=n=>{const v=Math.max(1,Math.min(99,Math.round(n))),s=v%100>=11&&v%100<=13?'th':['th','st','nd','rd'][v%10]||'th';return v+s};
+function eraBars(kind,s){const H=kind==='H',i=s.i,a=i.s0||i.s,y=s.y,grp=H?'H':s.grp,P=eraPool(kind,grp,y),pct=v=>(v*100).toFixed(v<.1?1:0)+'%',b3=v=>v.toFixed(3).replace(/^0/,'');
+  const med=m=>{const x=P[m];return x&&x.length?x[Math.floor(x.length/2)]:null},rows=[];
+  const c=i.c,R=(lab,fact,unit,m,v,fmt,dir,cls='')=>{const p=eraPctOf(P[m],v,dir);if(p==null)return;rows.push({lab,p,cls,sub:`<b>${fact}</b> · ${fmt(v)}${unit} <em>vs ${fmt(med(m))} era median</em>`})};
+  if(H){R('Power',`${c.HR} HR`,' of PA',"HR",a.HR,pct,1);R('Eye',`${c.BB+(c.HBP||0)} BB+HBP`,' of PA',"BB",a.BB,pct,1);R('Avoid K',`${c.SO} K`,' of PA',"K",a.K,pct,-1);
+    R('BABIP',`${b3(c.H/Math.max(1,c.AB))} AVG`,' BABIP',"BABIP",a.BABIP,b3,1);R('Gap',`${c['2B']} 2B, ${c['3B']} 3B`,' of non-HR hits',"XB",a.XB,pct,1);
+    if(i.run)R('Speed',`${c.SB} SB, ${c.CS} CS`,' tried a time on base',"SPD",i.run[0],v=>v.toFixed(1)+'%',1);
+    const pp=POSN[i.pos],g=i.fld&&pp!=='DH'?gloveAt(i.fld,pp):null;if(g){const n=v=>`${v>0?'+':v<0?'−':''}${Math.abs(Math.round(v))}`;R(pp+' defense',`${g.g} G`,' runs a full season',"G:"+pp,g.r,n,1,'rtg')}}
+  else{R('Stuff',`${c.SO} K`,' of batters',"K",a.K,pct,1);R('Control',`${c.BB} BB`,' of batters',"BB",a.BB,pct,-1);R('HR allowed',`${c.HR} HR`,' of batters',"HR",a.HR,pct,-1);
+    R('PBABIP',`${c.H} H`,' BABIP',"BABIP",a.BABIP,b3,-1);
+    R('Stamina',s.grp==='SP'?`${a.GS} GS, ${Math.round(a.IP)} IP`:`${a.G} G, ${Math.round(a.IP)} IP`,s.grp==='SP'?' IP a start':' IP an outing',"STA",s.grp==='SP'?a.IP/Math.max(1,a.GS):a.IP/Math.max(1,a.G),v=>v.toFixed(1),1,'rtg')}
+  const col=p=>p>=90?'var(--pos,#1b7a3d)':p>=60?'#5aa36f':p>40?'#9aa3ad':p>10?'#d98b7f':'var(--neg,#b3261e)';
+  return `<div class="pc">${rows.map(x=>`<div class="pcr ${x.cls}"><div class="pct"><span>${x.lab}</span><b style="color:${col(x.p)}">${ordn(x.p)}</b></div><div class="pcb"><i style="width:${Math.max(2,x.p).toFixed(1)}%;background:${col(x.p)}"></i></div><small>${x.sub}</small></div>`).join('')}</div>`}
 function divBars(kind,p,ex={}){const H=kind==='H',r0=x=>Math.round(x);
   const rows=p.skills.map((k,j)=>({l:k==='Glove'&&p.glove?p.glove.pos+' glove':SKL[k],v:p.vals[j],t:p.refv[j],d:p.d[j]}));
   if(H&&p.spd)rows.push({l:'Speed',v:p.spd.v,t:p.spd.t,d:p.spd.d});
@@ -694,7 +725,7 @@ function buildAll(){const kh=Object.keys(D.bat),kp=Object.keys(D.pit),acc=new Ma
   step()}
 const above=(arr,v)=>{let lo=0,hi=arr.length;while(lo<hi){const m=(lo+hi)>>1;if(arr[m]>v)lo=m+1;else hi=m}return lo}; // arr sorted high to low
 const ROLEW={H:'hitter',SP:'starter',RP:'reliever'};
-function renderClass(){if(!cur||!NM)return;const kind=cur.kind,H=kind==='H',S=cur.S||[],s=S.find(x=>x.y===cur.y);if(!s){$('clsS').innerHTML=$('clsC').innerHTML='';return}
+function renderClass(){if(!cur||!NM)return;{const L=$('line');if(L&&!$('lineHold').contains(L))$('lineHold').appendChild(L)}const kind=cur.kind,H=kind==='H',S=cur.S||[],s=S.find(x=>x.y===cur.y);if(!s){$('clsS').innerHTML=$('clsC').innerHTML='';return}
   // season
   const p=profOf(kind,s),tg=profileTag(p),ov=clampO(s.o),pov=profOvr(s.o),full=H?fullPA(NM,s.y,s.i.team):fullPA(NM,s.y,s.i.team)/3.1*((s.i.s.GS/Math.max(1,s.i.s.G))+(1-s.i.s.GS/Math.max(1,s.i.s.G))/3);
   const C2=(k,v,sub='')=>`<div><span>${k}</span><b>${v}</b>${sub?`<em>${sub}</em>`:''}</div>`,cells=[];
@@ -709,8 +740,12 @@ function renderClass(){if(!cur||!NM)return;const kind=cur.kind,H=kind==='H',S=cu
   // position credit: what the overall model pays for the spot he plays, against the average spot
   const PCO=M.hit.stock.slice(15,24),PCM=PCO.reduce((a,b)=>a+b,0)/9,PNS=['C','1B','2B','3B','SS','LF','CF','RF','DH'];
   const glove=x=>{if(kind!=='H')return null;const pp=POSN[x.i.pos],k=PNS.indexOf(pp);return k<0?null:{pos:pp,d:PCO[k]-PCM}};
-  $('clsS').innerHTML=`<div class="cph"><h2>How it plays</h2><span class="cyr">${s.y}</span></div><div class="cells">${cells.join('')}</div>
-   <div class="ptag">${tagText(kind,tg)}<small>card ratings vs a typical ${pov} · points of wOBA</small></div>${divBars(kind,p,{pos:glove(s)})}`;
+  {const c=s.i.c,yr=`${Math.max(1871,s.y-5)}–${String(Math.min(2025,s.y+5)).slice(2)}`,who=H?'hitters':s.grp==='SP'?'starters':'relievers';
+   const ln=H?`${POSN[s.i.pos]} · ${s.i.s0.PA} PA · ${f3(c.H/Math.max(1,c.AB))}/${f3((c.H+c.BB+(c.HBP||0))/Math.max(1,c.AB+c.BB+(c.HBP||0)+(c.SF||0)))}/${f3((c.H+c['2B']+2*c['3B']+3*c.HR)/Math.max(1,c.AB))}`
+     :(()=>{const ip=c.IPouts/3,er=D.er?.[cur.id+'|'+s.y];return `${s.i.role} · ${Math.round(ip)} IP · ${er!=null?(er*9/ip).toFixed(2)+' ERA':((c.H+c.BB)/ip).toFixed(2)+' WHIP'}`})();
+   let top='';if(s.fill>0)top=`short season: ${H?s.i.s0.PA:Math.round(s.i.s0.IP)} of ${Math.round(full)} ${H?'PA':'IP'}, the rest graded as bench play`;
+   else if(ALL){let n=0,r=0;for(let y=s.y-5;y<=s.y+5;y++){const a=ALL.full[s.grp][y];if(a){n+=a.length;for(const v of a)if(v>s.o)r++}}top=`top ${((r+1)/n*100).toFixed((r+1)/n<.1?1:0)}% of ${yr} ${who}`}
+   $('clsS').innerHTML=`<div class="cph"><h2>Why these ratings</h2><span class="cyr">${s.y}</span></div><p class="wsum"><b>${ln}</b><span>${top}${top?' · ':''}bars are percentiles among full seasons of ${yr} ${who}</span></p>${eraBars(kind,s)}`}
   // career
   const k=careerOf(S,M,kind),arc=arcOf(S),y0=S[0].y,y1=S[S.length-1].y,by={};for(const x of S)by[x.y]=x;const yrs=[];for(let y=y0;y<=y1;y++)yrs.push(y);
   const skills=H?HSKILL:PSKILL;
@@ -804,7 +839,7 @@ function buildLists(acc){const ids=[...acc.keys()],L={H:[],P:[]},CR={H:[],P:[]};
     EX={L,CR,cnt,rare,acc};$('exst').textContent='';fCount();if(fWait){$('status').textContent='';$('genBtn').click()}if(X.tab!=='card')exBar(),exBody()};
   step()}
 function setTab(t){X.tab=t;X.n=100;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t===t);const card=t==='card';
-  document.querySelector('.ctlband').hidden=!card;document.querySelector('main').hidden=!card;$('ex').hidden=card;
+  document.querySelector('main').hidden=!card;$('ex').hidden=card;
   if(!card){if(!EX)$('exst').textContent=`Building the lists… ${Math.round(EXP*100)}%`;exBar();exBody()}else $('exst').textContent=''}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)});
 const opt=(v,l,cur)=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`;

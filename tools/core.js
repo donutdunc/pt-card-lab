@@ -105,8 +105,8 @@ function levelOf(M,grp,y,g){const lv=M.lv;if(!lv)return g;const e=lv[grp][y-lv.y
 // ---- "greatness" thumb on the scale: a season's real production, levelled like the grade (M.prod from tools/level.js).
 // Hitters: batting runs from wOBA vs the league + fielding runs + positional adjustment, per full season of PA.
 // Pitchers: runs saved vs league ERA, per full workload. Where production says a season was greater than its
-// PT-style grade, the overall is lifted part of the way (PROD_LIFT) for the part above PROD_FROM (Gold line); never lowered.
-const PROD_LIFT=.5,PROD_FROM=80,POSADJ={2:12.5,3:-12.5,4:2.5,5:2.5,6:7.5,7:-7.5,8:2.5,9:-7.5,10:-17.5};
+// PT-style grade, the overall moves three-quarters of the way (PROD_LIFT) for the part above PROD_FROM (Gold line); never lowered.
+const PROD_LIFT=+(typeof process!=="undefined"&&process.env&&process.env.PROD_LIFT)||.75,PROD_FROM=80,POSADJ={2:12.5,3:-12.5,4:2.5,5:2.5,6:7.5,7:-7.5,8:2.5,9:-7.5,10:-17.5};
 const wobaOf=c=>{const den=c.AB+c.BB+(c.HBP||0)+(c.SF||0);if(!den)return 0;const s1=c.H-c['2B']-c['3B']-c.HR;return (.69*c.BB+.72*(c.HBP||0)+.89*s1+1.27*c['2B']+1.62*c['3B']+2.1*c.HR)/den};
 function hitProd(D,N,i){const L=obj(D.BC,D.lgb[i.y]),c=i.c,pa=c.AB+c.BB+(c.HBP||0)+(c.SF||0)+(c.SH||0),full=fullPA(N,i.y,i.team);
   const g=i.fld?gloveAt(i.fld,POS[+i.pos-2]):null;

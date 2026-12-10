@@ -36,7 +36,11 @@ M.lv=lv;
    M.prod.map[g]={z,o}}
  // final map: blended overall -> the grade at the same percentile among full seasons, per group
  M.prod.fin={};for(const g of ['H','SP','RP']){const Bv=[],O=[];for(const s of S){if(s.fill!==0||s.grp!==g)continue;const o0=C.levelOf(M,g,s.y,s.raw);O.push(o0);Bv.push(C.lift(o0,C.prodO(M,g,s.y,s.pr)))}
-   Bv.sort((a,b)=>a-b);O.sort((a,b)=>a-b);const x=[],y=[],n=Bv.length;for(let i=0;i<n;i++)if(i%10===0||i>=n-40){const v=+Bv[i].toFixed(3);if(x.length&&v<=x[x.length-1])continue;x.push(v);y.push(+O[i].toFixed(2))}
+   Bv.sort((a,b)=>a-b);O.sort((a,b)=>a-b);
+   // stretch the top so the best PERFECT_SHARE of full seasons reach Perfect (100 once rounded); below 90 nothing moves
+   const PERFECT_SHARE=.0125,q=O[Math.floor(O.length*(1-PERFECT_SHARE))],st=q<99.5?(99.5-q)/Math.max(1,q-90):0,up=v=>v+st*Math.max(0,v-90);
+   const x=[],y=[],n=Bv.length;for(let i=0;i<n;i++)if(i%10===0||i>=n-40){const v=+Bv[i].toFixed(3);if(x.length&&v<=x[x.length-1])continue;x.push(v);y.push(+up(O[i]).toFixed(2))}
+   console.log('perfect stretch',g,'top',PERFECT_SHARE*100+'% starts at',q.toFixed(2),'stretch',st.toFixed(3))
    M.prod.fin[g]={x,y}}
  let up=0;for(const s of S){const g=s.side==='H'?C.hitGrade(M,D,N,s.i):C.pitGrade(M,D,N,s.i);s.o=g.o;if(g.o>g.o0+.5)up++}
  console.log('greatness lift raised',up,'seasons')}
