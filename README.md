@@ -13,6 +13,17 @@ Turn any MLB season from 1871 to 2025 into a Perfect Team style card.
 
 Each season's rates (K, BB, HR, BABIP, extra-base hits) are compared with that year's league and run back through the game engine's at-bat curves. A model fitted on about 3,300 real Perfect Team cards maps those to card ratings, with the overall and release month as inputs. Ratings land within about ±15 of real cards at the same overall (vs RHP; vs LHP splits are noisier). The "model value" is a wOBA from the same curves on a neutral field.
 
+## Season and career class
+
+- **Season tier.** Every season gets a stock overall, so it lands in Iron, Bronze, Silver, Gold, Diamond or Perfect. Two steps sit on top of the raw fit: a short season is filled out to a full workload with bench-level play, and the result is levelled against full seasons of the same role (hitter, starter, reliever) within five years either side. About 1 full season in 100 is Perfect, 3 or 4 Diamond and 12 Gold in every era.
+- **Career tier.** Career overall = halfway between the best 7 seasons (peak) and the best 15 (body of work); a missing year counts as 40.
+- **Profile.** Each skill's worth in points of wOBA against the typical card at the same overall. The biggest plus is the carry, the biggest minus the drag ("Power bat, strikeouts"). Perfect seasons are profiled on their 99 card.
+- **Arc.** The year-by-year path through the tiers, named by shape: Rise and fall, Long prime, Early peak, Late bloomer, Second act, Level line, Brief stay.
+
+- **Value type and split type.** The value type is the carry and drag pair ("Power · strikeouts"). The split type is the card's gap by opponent hand: Even, Strong or Extreme vs RHP/LHP, Reverse (against the player's own hand) or Two-faced (a strength against one hand is a hole against the other). The Seasons, Careers and Types tabs list and count them; an oddball has a quirky split, a rare value type or a lopsided profile.
+
+Fielding quality is not in the data, so glove-first players grade on the bat alone.
+
 Unofficial fan tool. Not affiliated with or endorsed by Out of the Park Developments.
 
 ## Files
@@ -21,7 +32,7 @@ Unofficial fan tool. Not affiliated with or endorsed by Out of the Park Developm
 - `data.json` — season, split and fielding data
 - `tools/` — fitting pipeline (`fit_all.py`, `fit_stock.py`, `value.py`), shared engine code (`core.js`), template and build script
 
-To change the page, edit `tools/template.html` (or `tools/core.js` / `tools/model.json`) and run `python3 tools/build.py`.
+To change the page, edit `tools/template.html` (or `tools/core.js` / `tools/model.json`) and run `python3 tools/build.py`. After a change to the stock fit or the season data, run `node tools/level.js` first: it rebuilds the era levelling table and the typical-card reference inside `model.json`.
 
 ## Credits
 
