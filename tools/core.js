@@ -119,9 +119,11 @@ const HSKILL=['Power','Eye','Avoid K','BABIP','Gap'],PSKILL=['Stuff','Control','
 const PROF_CAP=99,profOvr=o=>Math.max(40,Math.min(PROF_CAP,Math.round(o)));
 function refAt(M,side,o){const R=M.ref[side],K=R.o;const v=Math.max(K[0],Math.min(K[K.length-1],o));let i=0;while(i<K.length-2&&v>K[i+1])i++;const u=(v-K[i])/(K[i+1]-K[i]);const out={};for(const k in R)if(k!=='o')out[k]=R[k][i]+(R[k][i+1]-R[k][i])*u;return out}
 function hitProfile(M,c,o){const r=refAt(M,'H',o),a=HSKILL.map(k=>c[k]),b=HSKILL.map(k=>r[k]);const f=(z,sp)=>hside(z[0],z[1],z[2],z[3],z[4],sp),base=f(b,r.Speed);
-  return {skills:HSKILL,d:HSKILL.map((k,j)=>{const z=b.slice();z[j]=a[j];return f(z,r.Speed)-base}),total:f(a,c.Speed)-base,value:f(a,c.Speed),typical:base,speed:c.Speed-r.Speed,ref:r}}
+  return {skills:HSKILL,d:HSKILL.map((k,j)=>{const z=b.slice();z[j]=a[j];return f(z,r.Speed)-base}),vals:a,refv:b,
+    spd:{v:c.Speed,t:r.Speed,d:f(b,c.Speed)-base},total:f(a,c.Speed)-base,value:f(a,c.Speed),typical:base,speed:c.Speed-r.Speed,ref:r}}
 function pitProfile(M,c,o){const r=refAt(M,'P',o),a=PSKILL.map(k=>c[k]),b=PSKILL.map(k=>r[k]);const f=z=>pside(z[0],z[1],z[2],z[3]),base=f(b);
-  return {skills:PSKILL,d:PSKILL.map((k,j)=>{const z=b.slice();z[j]=a[j];return base-f(z)}),total:base-f(a),value:f(a),typical:base,stamina:c.Stamina-r.Stamina,ref:r}}
+  return {skills:PSKILL,d:PSKILL.map((k,j)=>{const z=b.slice();z[j]=a[j];return base-f(z)}),vals:a,refv:b,
+    sta:{v:c.Stamina,t:r.Stamina},total:base-f(a),value:f(a),typical:base,stamina:c.Stamina-r.Stamina,ref:r}}
 // carry = the biggest plus, drag = the biggest minus, each at least PROF_T of wOBA (hitters .010, pitchers .005)
 const PROF_T={H:.010,P:.005};
 function profileTag(p){const T=PROF_T[p.skills===HSKILL?'H':'P'];let hi=-1,lo=-1;p.d.forEach((v,j)=>{if(v>=T&&(hi<0||v>p.d[hi]))hi=j;if(v<=-T&&(lo<0||v<p.d[lo]))lo=j});

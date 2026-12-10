@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PT Card Lab</title>
-<meta name="claude:search" content="A card design bench for Perfect Team style baseball cards. Search any MLB season from 1871 to 2025 and the page turns the real stat line into a stock card, shown as a tier-coloured card front beside its ratings. Sliders move the overall and release month. Below the card, the season and the whole career are each classed Iron to Perfect, with a strengths-and-weaknesses profile in bars and a year-by-year career arc in tier colours. Tabs list every full season and career with its value type and split type, and a grid counts how many of each type exist.">
+<meta name="claude:search" content="A card design bench for Perfect Team style baseball cards. Pick a tier, a position and a type to list matching MLB seasons from 1871 to 2025 or pull one at random, shown as a tier-coloured card front beside its ratings. Each season and career is classed Iron to Perfect, with a strengths-and-weaknesses profile, a split type and a year-by-year career arc; tabs list and count every type.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Barlow+Condensed:ital,wght@0,500;0,700;0,800;1,800&family=Inter:wght@400;500;600&family=Yellowtail&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Barlow+Condensed:ital,wght@0,500;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Yellowtail&family=IM+Fell+English+SC&family=Limelight&family=Abril+Fatface&family=Rye&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a card-shop design bench, confident and exact.
    IDEA: a Perfect Team card front, with its season laid beside it like the back of the card.
@@ -21,13 +21,27 @@ button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--tier);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .scroll{overflow-x:auto}
+:is(h1,h2,h3,.ptag,.ov,.tb,.xo,.lst,.go,.ftier button,.rl,.rr .t,.sc b,.mn span,.mn b,.lab b,.sum .v,.facts b):not(.vc,.vc *){font-family:Inter,system-ui,sans-serif!important;letter-spacing:-.01em}
+:is(h1,h2,.ptag,.ov):not(.vc *){font-weight:800}
+.rp h3{text-shadow:none!important;font-weight:700!important}
 </style></head><body>
 
 <style>
 .top{border-bottom:1px solid var(--line);padding-top:14px;padding-bottom:12px}
 .hero{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.hero h1{font-size:clamp(24px,3.2vw,32px)}.tag{margin:0;color:var(--mut);font-size:14px}
-.gen{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:10px;margin-top:12px;align-items:stretch;max-width:720px}
-@media(max-width:560px){.gen{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.go{grid-column:1/-1}}
+.fd{display:grid;gap:10px;margin-top:12px;max-width:760px}
+.ftier{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.ftier button{min-height:44px;border-radius:10px;border:3px solid transparent;font-family:"Barlow Condensed",Inter,sans-serif;font-weight:800;font-size:17px;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;opacity:.55;padding:0 2px}
+.ftier button[aria-pressed=true]{opacity:1;border-color:var(--ink);box-shadow:0 3px 10px #0003}
+.fsel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fsel label{display:grid;gap:2px}.fsel label span{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.fsel select{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 8px;font-size:15px;font-weight:600;width:100%}
+.fgo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:8px}
+.lst{border:2px solid var(--ink);background:var(--bg);border-radius:12px;min-height:54px;font-family:"Barlow Condensed",Inter,sans-serif;font-weight:800;font-size:22px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.lst b{font-family:Inter,sans-serif;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--mut);margin-left:4px}
+.go:disabled,.lst:disabled{opacity:.45;cursor:default}
+@media(max-width:560px){.ftier{grid-template-columns:repeat(3,minmax(0,1fr))}.ftier button{font-size:15px;min-height:38px}.fgo{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}.fgo .go{font-size:18px;padding:0 8px;white-space:nowrap;letter-spacing:.03em}.lst{font-size:18px}.fsel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fsel label:first-child{grid-column:1/-1}}
+
 .seg2{display:flex;background:var(--panel);border-radius:12px;padding:4px;gap:4px}
 .seg2 button{flex:1;border:0;background:none;border-radius:9px;padding:0 16px;min-height:46px;font-weight:600;font-size:15px;color:var(--mut);cursor:pointer}
 .seg2 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -70,11 +84,15 @@ button,select,input{font:inherit;color:inherit}
 .rp.rev i[data-b]{animation:grow .6s 1.2s cubic-bezier(.2,1,.4,1) both;transform-origin:left}@keyframes grow{from{transform:scaleX(0)}}
 </style>
 <header class="band top"><div class="wrap">
- <div class="hero"><h1>PT Card Lab</h1><p class="tag">Pull a card from any season since 1871.</p></div>
- <div class="gen">
-  <div class="seg2" id="kindSeg" role="group" aria-label="Card side"><button data-k="H" aria-pressed="true">Hitter</button><button data-k="P" aria-pressed="false">Pitcher</button></div>
-  <div class="ovin"><button id="ovMinus" aria-label="Lower overall">−</button><label><span>OVR</span><input id="ovIn" type="number" min="40" max="105" value="99" inputmode="numeric" aria-label="Target overall"></label><button id="ovPlus" aria-label="Raise overall">+</button></div>
-  <button id="genBtn" class="go"><span>Generate</span></button>
+ <div class="hero"><h1>PT Card Lab</h1><p class="tag">Find a card from any season since 1871.</p></div>
+ <div class="fd" id="fd">
+  <div class="ftier" id="fTier" role="group" aria-label="Tier"></div>
+  <div class="fsel">
+   <label><span>Position</span><select id="fPos"></select></label>
+   <label><span>How it wins</span><select id="fFam"></select></label>
+   <label><span>Splits</span><select id="fSt"></select></label>
+  </div>
+  <div class="fgo"><button id="fList" class="lst">List <b id="fCount"></b></button><button id="genBtn" class="go"><span>Random</span></button></div>
  </div>
  <div class="status mut" id="status">Loading the season database…</div>
  <details class="find"><summary>Or find a specific player</summary>
@@ -140,7 +158,9 @@ input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--tier)}
 </div></section>
 
 <style>
-.bench{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(14px,3vw,40px);align-items:start}
+.bench{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(10px,2vw,20px) clamp(14px,3vw,40px);align-items:stretch}
+.bench .line{grid-column:1/-1}
+.qp{display:flex;flex-direction:column}.qp .grid1{flex:1;align-content:space-between}
 @media(max-width:760px){.bench{grid-template-columns:minmax(0,44%) minmax(0,1fr);gap:10px}}
 .qp{padding:12px 14px!important}.qp h3{font-size:20px!important;margin-bottom:2px!important}.qp .rr .t{font-size:15px}.qp .grid1{display:grid;gap:5px}
 @media(min-width:761px){.qp .grid1{gap:9px}.qp .rr .t{font-size:17px}.qp .rr .b{height:11px}}
@@ -148,7 +168,7 @@ input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--tier)}
 .cardbox{container-type:inline-size}
 .vc{position:relative;aspect-ratio:5/7;padding:4.5cqw;border-radius:2cqw;background:#efe3c3;box-shadow:0 12px 30px #0005,inset 0 0 0 .6cqw #0001,inset 0 0 18cqw #a9875533;color:#2a2116;overflow:hidden;isolation:isolate}
 .vc::before{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .15 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:multiply;opacity:.55;pointer-events:none;z-index:5}
-.scene{position:absolute;inset:4.5cqw 4.5cqw 19cqw;border:1.6cqw solid var(--tier);outline:.5cqw solid #2a211666;outline-offset:-.3cqw;overflow:hidden;background:linear-gradient(176deg,#8fc3d8 0%,#b9dbe4 38%,transparent 38.2%),linear-gradient(172deg,transparent 36%,#d9884a 36.3%,#e39a57 52%,transparent 52.3%),linear-gradient(180deg,#d7c25b 50%,#c9b84a 100%)}
+.scene{position:absolute;inset:6cqw 6cqw 19cqw;border:1.6cqw solid var(--tier);outline:.5cqw solid #2a211666;outline-offset:-.3cqw;overflow:hidden;background:linear-gradient(176deg,#8fc3d8 0%,#b9dbe4 38%,transparent 38.2%),linear-gradient(172deg,transparent 36%,#d9884a 36.3%,#e39a57 52%,transparent 52.3%),linear-gradient(180deg,#d7c25b 50%,#c9b84a 100%)}
 .scene svg{position:absolute;left:50%;bottom:7%;transform:translateX(-48%);height:80%;width:auto}
 .scene svg.bg{left:0;top:0;bottom:auto;transform:none;width:100%;height:100%}
 .scene{border-image:none;border-color:#f3ecda;border-width:1.3cqw}
@@ -168,7 +188,32 @@ input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--tier)}
 .vc[data-tier=Silver] .foil{opacity:.55;mix-blend-mode:overlay;background-image:linear-gradient(120deg,transparent 38%,#ffffff 49%,#cfe3f2 52%,transparent 62%);background-size:260% 260%}
 .vc[data-tier=Bronze] .foil{opacity:.35;mix-blend-mode:overlay;background-image:linear-gradient(120deg,transparent 40%,#ffd2a8 50%,transparent 60%);background-size:260% 260%}
 .vc[data-tier=Iron] .foil{opacity:.16;mix-blend-mode:multiply;background:#4a5058;animation:none}
-.script{-webkit-text-stroke:.55cqw #f3ecda;paint-order:stroke fill}
+.script{-webkit-text-stroke:.55cqw #f3ecda;paint-order:stroke fill;white-space:nowrap}.script:empty{display:none}
+/* ---- print-shop art: painterly scene, inked figure, misregistration, halftone, ornament frames, era type ---- */
+.scene svg.bg{filter:url(#paint)}
+.scene svg.fig{filter:url(#ink) drop-shadow(.55cqw .35cqw 0 rgba(214,40,70,.38)) drop-shadow(-.45cqw -.2cqw 0 rgba(20,110,200,.32))}
+.rays{position:absolute;inset:-20%;pointer-events:none;mix-blend-mode:soft-light;opacity:0}
+.vc[data-era=deco] .rays{opacity:.75;background:repeating-conic-gradient(from 0deg at 50% 62%,#fff8 0 5deg,#0000 5deg 12deg)}
+.vc[data-era=tobacco] .rays{opacity:.5;background:radial-gradient(ellipse at 50% 45%,#fff6 0,#0000 55%,#3a2a1a88 100%)}
+.vc[data-era=tobacco] .scene{filter:sepia(.55) saturate(.8) contrast(1.06) brightness(1.02)}
+.vc[data-era=deco] .scene{filter:saturate(1.3) contrast(1.12)}
+.vc[data-era=painted] .scene{filter:saturate(1.2) contrast(1.04)}
+.litho{position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;mix-blend-mode:multiply;opacity:.16;
+ background:radial-gradient(circle,#1a1208 0 30%,#0000 34%) 0 0/1.15cqw 1.15cqw,radial-gradient(circle,#1a1208 0 22%,#0000 26%) .57cqw .57cqw/1.15cqw 1.15cqw}
+.vc[data-era=tobacco] .litho{opacity:.24}.vc[data-era=modern] .litho{opacity:.08}
+.vc::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 6cqw #3a240f55}
+.vc[data-era=tobacco]::after{box-shadow:inset 0 0 9cqw #4a2e1299,inset 0 0 1.5cqw #4a2e1266}
+.orn{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
+.vc[data-era=tobacco] .script{font-family:"IM Fell English SC",Georgia,serif;transform:none;font-size:7.6cqw;color:#3a2412;-webkit-text-stroke:.45cqw #f3e7c8;letter-spacing:.04em;top:7.5cqw;left:8cqw}
+.vc[data-era=deco] .script{font-family:Limelight,Georgia,serif;transform:rotate(-4deg);font-size:7.6cqw;color:var(--tc1);-webkit-text-stroke:.5cqw #f6efd9;letter-spacing:.05em}
+.vc[data-era=painted] .script{font-family:Yellowtail,cursive}
+.vc[data-era=modern] .script{font-family:Rye,Georgia,serif;transform:rotate(-5deg);font-size:7.2cqw;color:var(--tc1)}
+.vc[data-era=tobacco] .scroll2 .nm b{font-family:"IM Fell English SC",Georgia,serif;font-weight:400;font-size:7.4cqw;letter-spacing:.06em;text-transform:none}
+.vc[data-era=deco] .scroll2 .nm b{font-family:Limelight,Georgia,serif;font-weight:400;font-size:6.6cqw;letter-spacing:.06em}
+.vc[data-era=painted] .scroll2 .nm b{font-family:"Abril Fatface",Georgia,serif;font-weight:400;font-size:6.6cqw;letter-spacing:.03em}
+.vc[data-era=tobacco] .scroll2 .nm span,.vc[data-era=deco] .scroll2 .nm span{font-family:"IM Fell English SC",Georgia,serif;font-weight:400;font-size:4.4cqw}
+.vc[data-era=tobacco] .plate b,.vc[data-era=deco] .plate b{font-family:"IM Fell English SC",Georgia,serif;font-weight:400;font-size:12.5cqw}
+.vc[data-era=painted] .plate b{font-family:"Abril Fatface",Georgia,serif;font-weight:400}
 .chip .sw{display:inline-block;width:.8em;height:.8em;border-radius:2px;margin-right:5px;vertical-align:-1px;box-shadow:inset 0 0 0 1px #0003}
 .scene::after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 44%,#fff6 50%,transparent 56%);transform:translateX(-70%);animation:sheen 2.4s ease .3s 1 both;pointer-events:none}
 @keyframes sheen{to{transform:translateX(70%)}}
@@ -209,7 +254,7 @@ input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--tier)}
 @media(max-width:560px){.sg{gap:6px 8px;grid-template-columns:minmax(0,.62fr) minmax(0,1fr) minmax(0,1fr)}.sc{gap:4px;grid-template-columns:3ch minmax(0,1fr) 3.6ch}.sc b{font-size:14px}.pp{font-size:10px}.ph2 em{display:none}.mg{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px}.mn span{font-size:13px}.mn b{font-size:14px}}.ph{display:none;font-size:11px;color:#9aa6b2;font-weight:600}.rr .sb{display:none}
 .rr .g{font-family:Inter,sans-serif;font-weight:500;font-size:11px;color:#9aa6b2}
 @media(max-width:560px){.grid3{gap:5px 10px}.rr .t{font-size:14px}.rr .t .lb{display:none}.rr .t .sb{display:inline}.ph{display:block}}
-.under{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.cpy{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:34px;padding:0 12px;font-size:13px;font-weight:600;cursor:pointer}.under .chip{font-size:12px}.chip{font-size:13px;background:var(--panel);border-radius:6px;padding:3px 8px;font-variant-numeric:tabular-nums}
+.under{display:flex;flex-wrap:nowrap;gap:6px;margin-top:8px;align-items:center}.under .chip{flex:1 1 auto;min-width:0;white-space:nowrap}.under .cpy{flex:none;min-height:30px;padding:0 10px}.cpy{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:34px;padding:0 12px;font-size:13px;font-weight:600;cursor:pointer}.under .chip{font-size:12px}.chip{font-size:13px;background:var(--panel);border-radius:6px;padding:3px 8px;font-variant-numeric:tabular-nums}
 .back h2{font-size:clamp(24px,3vw,30px)}
 .bh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .seg{display:inline-flex;background:var(--panel);border-radius:10px;padding:3px}
@@ -256,9 +301,18 @@ input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--tier)}
 <main class="band" style="padding-top:10px"><div class="wrap bench">
  <div class="cardbox"><div class="vc" id="pt"><div class="foot">Loading…</div></div><div class="under" id="under"></div></div>
  <div class="rp qp" id="qp"></div>
+ <div class="cells line" id="line"></div>
 </div>
 <style>
 /* season and career class */
+.cells{display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:10px}
+.cells>div{flex:1 1 92px;background:var(--bg);padding:6px 10px;display:grid;align-content:start;gap:1px;min-width:0}
+.cp .cells>div{background:color-mix(in srgb,var(--panel) 60%,var(--bg))}
+.cells span{font-size:11px;font-weight:600;color:var(--mut);white-space:nowrap}
+.cells b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cells em{font-style:normal;font-size:11px;color:var(--mut);line-height:1.25}
+.line{margin-top:0}.line>div{flex-basis:70px}
+.line>div:nth-child(2),.cells>.w2{flex:2 1 190px}
 .cls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:start;margin-top:16px}
 @media(max-width:860px){.cls{grid-template-columns:minmax(0,1fr)}}
 .cp{background:var(--panel);border-radius:14px;padding:14px 16px;font-variant-numeric:tabular-nums}
@@ -269,6 +323,18 @@ input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--tier)}
 .cl{font-size:13px;color:var(--mut);margin:6px 0 0}.cl b{color:var(--ink);font-weight:600}
 .ptag{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:800;font-size:21px;line-height:1.1;margin:12px 0 6px}
 .ptag small{display:block;font-family:Inter,sans-serif;font-weight:500;font-size:12px;color:var(--mut);margin-top:2px}
+.dv2{margin-top:4px}.dvh2{min-height:18px;border-top:0}.dhh{display:grid;grid-template-columns:1fr 1fr;font-size:11px;color:var(--mut);font-weight:600}.dhh span:first-child{text-align:right;padding-right:7px}.dhh span:last-child{padding-left:7px}
+.dvr{display:grid;grid-template-columns:5.8em minmax(0,1fr);align-items:center;min-height:26px;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.dl{font-size:14px;font-weight:500;display:grid;line-height:1.15;padding:4px 0}.dl small{font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums}.dl small em,.dt b em{font-style:normal;opacity:.75;font-weight:500}
+.dvr{grid-template-columns:7.6em minmax(0,1fr)!important;min-height:36px!important}
+.dvr .dt{height:36px}.dvr .dt i{top:11px}.dvr .dt b{top:8px}
+.dvr.net{border-top:2px solid var(--mut)!important}.dvr.net .dl{font-weight:700}
+.dvr.rtg{border-top:1px dashed var(--mut)!important}.dvr.rtg .dt i{opacity:.55}.dt b{white-space:nowrap}
+.dt{position:relative;height:26px;background:linear-gradient(var(--mut),var(--mut)) 50% 0/1px 100% no-repeat}
+.dt i{position:absolute;top:6px;height:14px;border-radius:3px}
+.dt b{position:absolute;top:3px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;line-height:20px}
+.dt i.nil{display:none}.nilt{color:var(--mut)}
+.post{color:light-dark(#1d7a3e,#5fd38a)}.negt{color:light-dark(#b3261e,#ff7b72)}
 .dv{display:grid;grid-template-columns:5.6em minmax(0,1fr) 2.8em;gap:3px 8px;align-items:center;font-size:13px}
 .dv .t{position:relative;height:14px}
 .dv .t::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--mut);opacity:.6}
@@ -276,6 +342,22 @@ input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--tier)}
 .dv .v{text-align:right;font-weight:600}
 .pos{background:light-dark(#1d7a3e,#5fd38a)}.neg{background:light-dark(#b3261e,#ff7b72)}
 .kv{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin-top:8px}.kv b{color:var(--ink);font-weight:600}
+.ac{margin-top:10px}
+.ap{position:relative;height:190px;margin-left:58px}
+.ab{position:absolute;left:0;right:0;background:color-mix(in srgb,var(--c) 14%,transparent);border-top:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
+.ab span{position:absolute;right:calc(100% + 6px);top:50%;transform:translateY(-50%);font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:color-mix(in srgb,var(--c) 70%,var(--ink));white-space:nowrap}
+.acol{position:absolute;inset:0;display:flex;align-items:stretch;gap:2px;padding:0 2px}
+.acol button{flex:1 1 0;min-width:0;position:relative;border:0;background:none;padding:0;cursor:pointer}
+.acol button i{position:absolute;left:8%;right:8%;bottom:0;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 1px #0003}
+.acol button.part i{opacity:.4}
+.acol button[aria-pressed=true] i{outline:2.5px solid var(--ink);outline-offset:1px}
+.acol button b{position:absolute;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.acol .agap,.ay .agap{flex:0 0 8px;background:repeating-linear-gradient(0deg,var(--mut) 0 3px,transparent 3px 7px) 50% 0/1px 100% no-repeat;opacity:.6}
+.ay{display:flex;gap:2px;padding:4px 2px 0;margin-left:58px}
+.ay span{flex:1 1 0;min-width:0;font-size:11px;color:var(--mut);text-align:center;white-space:nowrap;overflow:visible;display:flex;justify-content:center}
+.ay .agap{background:none}
+.al{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:11px;color:var(--mut);margin:6px 0 0 58px}
+.sw2{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--mut);opacity:.45;margin-right:5px;vertical-align:-1px}
 .arcw{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:2px 6px;align-items:center;margin-top:12px}
 .arcw .lb{font-size:10.5px;color:var(--mut);font-weight:600;white-space:nowrap}
 .arc,.hr,.yx{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px}
@@ -311,13 +393,16 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;d
 
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
- <symbol id="bat" viewBox="0 0 200 300"><ellipse cx="96" cy="284" rx="62" ry="8" fill="#22433f" opacity=".55" transform="skewX(-30) translate(150 0)"/><g fill="none" stroke="#2a2116" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"><path d="M100 84 L94 158"/><path d="M94 158 L68 212 L52 268"/><path d="M94 158 L124 210 L134 268"/><path d="M99 92 L126 104 L119 74"/><path d="M99 94 L120 98 L119 74"/></g><g fill="none" stroke="#f3ecda" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><path d="M100 84 L94 158"/><path d="M94 158 L68 212 L52 268"/><path d="M94 158 L124 210 L134 268"/><path d="M99 92 L126 104 L119 74"/><path d="M99 94 L120 98 L119 74"/></g><path d="M118 74 L168 16" stroke="#2a2116" stroke-width="11" stroke-linecap="round"/><path d="M118 74 L168 16" stroke="#b9874f" stroke-width="6" stroke-linecap="round"/><g style="fill:var(--tc1,#26324a)"><rect x="40" y="262" width="22" height="9" rx="4"/><rect x="124" y="262" width="22" height="9" rx="4"/></g><circle cx="100" cy="56" r="17" fill="#e6bf98" stroke="#2a2116" stroke-width="3"/><path d="M82 52 a18 18 0 0 1 36 -4 l13 4 l-13 3z" style="fill:var(--tc1,#26324a)" stroke="#2a2116" stroke-width="2"/></symbol>
- <symbol id="pit" viewBox="0 0 200 300"><ellipse cx="96" cy="284" rx="62" ry="8" fill="#22433f" opacity=".55" transform="skewX(-30) translate(150 0)"/><g fill="none" stroke="#2a2116" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"><path d="M104 84 L100 160"/><path d="M100 160 L98 214 L100 268"/><path d="M100 160 L142 176 L132 218"/><path d="M103 92 L72 86 L52 58"/><path d="M103 94 L134 104 L148 86"/></g><g fill="none" stroke="#f3ecda" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><path d="M104 84 L100 160"/><path d="M100 160 L98 214 L100 268"/><path d="M100 160 L142 176 L132 218"/><path d="M103 92 L72 86 L52 58"/><path d="M103 94 L134 104 L148 86"/></g><circle cx="150" cy="84" r="11" fill="#8a5a2e" stroke="#2a2116" stroke-width="3"/><circle cx="51" cy="52" r="7" fill="#fff" stroke="#2a2116" stroke-width="2.5"/><g style="fill:var(--tc1,#26324a)"><rect x="90" y="262" width="22" height="9" rx="4"/></g><circle cx="106" cy="56" r="17" fill="#e6bf98" stroke="#2a2116" stroke-width="3"/><path d="M88 52 a18 18 0 0 1 36 -4 l13 4 l-13 3z" style="fill:var(--tc1,#26324a)" stroke="#2a2116" stroke-width="2"/></symbol>
- <symbol id="swing" viewBox="0 0 200 300"><ellipse cx="96" cy="284" rx="62" ry="8" fill="#22433f" opacity=".55" transform="skewX(-30) translate(150 0)"/><path d="M70 82 L152 42" stroke="#2a2116" stroke-width="11" stroke-linecap="round"/><path d="M70 82 L152 42" stroke="#b9874f" stroke-width="6" stroke-linecap="round"/><g fill="none" stroke="#2a2116" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"><path d="M98 86 L100 158"/><path d="M100 158 L84 212 L78 266"/><path d="M100 158 L130 204 L138 254"/><path d="M98 94 L76 108 L70 82"/><path d="M98 96 L84 112 L72 84"/></g><g fill="none" stroke="#f3ecda" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><path d="M98 86 L100 158"/><path d="M100 158 L84 212 L78 266"/><path d="M100 158 L130 204 L138 254"/><path d="M98 94 L76 108 L70 82"/><path d="M98 96 L84 112 L72 84"/></g><g style="fill:var(--tc1,#26324a)"><rect x="66" y="262" width="22" height="9" rx="4"/><rect x="128" y="252" width="22" height="9" rx="4"/></g><circle cx="96" cy="58" r="17" fill="#e6bf98" stroke="#2a2116" stroke-width="3"/><path d="M114 54 a18 18 0 0 0 -36 -4 l-13 4 l13 3z" style="fill:var(--tc1,#26324a)" stroke="#2a2116" stroke-width="2"/></symbol>
- <symbol id="crouch" viewBox="0 0 200 300"><ellipse cx="96" cy="284" rx="62" ry="8" fill="#22433f" opacity=".55" transform="skewX(-30) translate(150 0)"/><g fill="none" stroke="#2a2116" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"><path d="M88 134 L104 176"/><path d="M104 176 L66 206 L56 262"/><path d="M104 176 L142 206 L152 262"/><path d="M90 140 L84 184 L90 220"/><path d="M92 142 L112 180 L114 216"/></g><g fill="none" stroke="#f3ecda" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><path d="M88 134 L104 176"/><path d="M104 176 L66 206 L56 262"/><path d="M104 176 L142 206 L152 262"/><path d="M90 140 L84 184 L90 220"/><path d="M92 142 L112 180 L114 216"/></g><circle cx="90" cy="228" r="12" fill="#8a5a2e" stroke="#2a2116" stroke-width="3"/><g style="fill:var(--tc1,#26324a)"><rect x="44" y="258" width="22" height="9" rx="4"/><rect x="142" y="258" width="22" height="9" rx="4"/></g><circle cx="82" cy="114" r="17" fill="#e6bf98" stroke="#2a2116" stroke-width="3"/><path d="M100 110 a18 18 0 0 0 -36 -4 l-13 4 l13 3z" style="fill:var(--tc1,#26324a)" stroke="#2a2116" stroke-width="2"/></symbol>
- <symbol id="cat" viewBox="0 0 200 300"><ellipse cx="96" cy="284" rx="62" ry="8" fill="#22433f" opacity=".55" transform="skewX(-30) translate(150 0)"/><g fill="none" stroke="#2a2116" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"><path d="M100 138 L100 196"/><path d="M100 196 L58 212 L70 262"/><path d="M100 196 L142 212 L130 262"/><path d="M96 148 L66 160 L56 142"/><path d="M104 150 L130 176 L122 198"/></g><g fill="none" stroke="#f3ecda" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><path d="M100 138 L100 196"/><path d="M100 196 L58 212 L70 262"/><path d="M100 196 L142 212 L130 262"/><path d="M96 148 L66 160 L56 142"/><path d="M104 150 L130 176 L122 198"/></g><path d="M60 216 L70 258 M140 216 L130 258" stroke="var(--tc1,#26324a)" stroke-width="12" stroke-linecap="round"/><rect x="84" y="134" width="32" height="54" rx="9" style="fill:var(--tc2,#8a1c1c)" stroke="#2a2116" stroke-width="3"/><circle cx="50" cy="134" r="15" fill="#8a5a2e" stroke="#2a2116" stroke-width="3"/><g style="fill:var(--tc1,#26324a)"><rect x="58" y="258" width="22" height="9" rx="4"/><rect x="120" y="258" width="22" height="9" rx="4"/></g><circle cx="100" cy="114" r="17" fill="#e6bf98" stroke="#2a2116" stroke-width="3"/><path d="M118 110 a18 18 0 0 0 -36 -4 l-13 4 l13 3z" style="fill:var(--tc1,#26324a)" stroke="#2a2116" stroke-width="2"/><rect x="88" y="106" width="24" height="24" rx="6" fill="none" stroke="#2a2116" stroke-width="3"/><path d="M88 114 H112 M88 121 H112 M100 106 V130" stroke="#2a2116" stroke-width="2"/></symbol>
- <symbol id="kick" viewBox="0 0 200 300"><ellipse cx="96" cy="284" rx="62" ry="8" fill="#22433f" opacity=".55" transform="skewX(-30) translate(150 0)"/><g fill="none" stroke="#2a2116" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"><path d="M100 80 L98 154"/><path d="M98 154 L104 210 L100 266"/><path d="M98 154 L140 146 L134 194"/><path d="M100 90 L120 110 L106 124"/><path d="M100 92 L82 112 L102 124"/></g><g fill="none" stroke="#f3ecda" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><path d="M100 80 L98 154"/><path d="M98 154 L104 210 L100 266"/><path d="M98 154 L140 146 L134 194"/><path d="M100 90 L120 110 L106 124"/><path d="M100 92 L82 112 L102 124"/></g><circle cx="108" cy="122" r="11" fill="#8a5a2e" stroke="#2a2116" stroke-width="3"/><g style="fill:var(--tc1,#26324a)"><rect x="90" y="262" width="22" height="9" rx="4"/><rect x="124" y="190" width="22" height="9" rx="4"/></g><circle cx="100" cy="52" r="17" fill="#e6bf98" stroke="#2a2116" stroke-width="3"/><path d="M82 48 a18 18 0 0 1 36 -4 l13 4 l-13 3z" style="fill:var(--tc1,#26324a)" stroke="#2a2116" stroke-width="2"/></symbol>
- <symbol id="reach" viewBox="0 0 200 300"><ellipse cx="96" cy="284" rx="62" ry="8" fill="#22433f" opacity=".55" transform="skewX(-30) translate(150 0)"/><g fill="none" stroke="#2a2116" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"><path d="M96 94 L108 162"/><path d="M108 162 L132 206 L126 262"/><path d="M108 162 L84 198 L58 212"/><path d="M98 100 L126 70 L144 40"/><path d="M98 102 L72 124 L60 148"/></g><g fill="none" stroke="#f3ecda" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><path d="M96 94 L108 162"/><path d="M108 162 L132 206 L126 262"/><path d="M108 162 L84 198 L58 212"/><path d="M98 100 L126 70 L144 40"/><path d="M98 102 L72 124 L60 148"/></g><circle cx="148" cy="32" r="12" fill="#8a5a2e" stroke="#2a2116" stroke-width="3"/><circle cx="150" cy="29" r="4.5" fill="#fff" stroke="#2a2116" stroke-width="1.5"/><g style="fill:var(--tc1,#26324a)"><rect x="116" y="258" width="22" height="9" rx="4"/><rect x="44" y="206" width="22" height="9" rx="4"/></g><circle cx="92" cy="70" r="17" fill="#e6bf98" stroke="#2a2116" stroke-width="3"/><path d="M74 66 a18 18 0 0 1 36 -4 l13 4 l-13 3z" style="fill:var(--tc1,#26324a)" stroke="#2a2116" stroke-width="2"/></symbol>
+ <symbol id="bat" viewBox="0 0 200 300"><ellipse cx="96" cy="284" rx="62" ry="8" fill="#22433f" opacity=".55" transform="skewX(-30) translate(150 0)"/><g fill="none" stroke="#2a2116" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"><path d="M100 84 L94 158"/><path d="M94 158 L68 212 L52 268"/><path d="M94 158 L124 210 L134 268"/><path d="M99 92 L126 104 L119 74"/><path d="M99 94 L120 98 L119 74"/></g><g fill="none" style="stroke:var(--uni,#f3ecda)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M100 84 L94 158"/><path d="M94 158 L68 212 L52 268"/><path d="M94 158 L124 210 L134 268"/><path d="M99 92 L126 104 L119 74"/><path d="M99 94 L120 98 L119 74"/></g><path d="M118 74 L168 16" stroke="#2a2116" stroke-width="11" stroke-linecap="round"/><path d="M118 74 L168 16" stroke="#b9874f" stroke-width="6" stroke-linecap="round"/><g style="fill:var(--tc1,#26324a)"><rect x="40" y="262" width="22" height="9" rx="4"/><rect x="124" y="262" width="22" height="9" rx="4"/></g><circle cx="100" cy="56" r="17" fill="#e6bf98" stroke="#2a2116" stroke-width="3"/><path d="M82 52 a18 18 0 0 1 36 -4 l13 4 l-13 3z" style="fill:var(--tc1,#26324a)" stroke="#2a2116" stroke-width="2"/></symbol>
+ <symbol id="pit" viewBox="0 0 200 300"><ellipse cx="96" cy="284" rx="62" ry="8" fill="#22433f" opacity=".55" transform="skewX(-30) translate(150 0)"/><g fill="none" stroke="#2a2116" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"><path d="M104 84 L100 160"/><path d="M100 160 L98 214 L100 268"/><path d="M100 160 L142 176 L132 218"/><path d="M103 92 L72 86 L52 58"/><path d="M103 94 L134 104 L148 86"/></g><g fill="none" style="stroke:var(--uni,#f3ecda)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M104 84 L100 160"/><path d="M100 160 L98 214 L100 268"/><path d="M100 160 L142 176 L132 218"/><path d="M103 92 L72 86 L52 58"/><path d="M103 94 L134 104 L148 86"/></g><circle cx="150" cy="84" r="11" fill="#8a5a2e" stroke="#2a2116" stroke-width="3"/><circle cx="51" cy="52" r="7" fill="#fff" stroke="#2a2116" stroke-width="2.5"/><g style="fill:var(--tc1,#26324a)"><rect x="90" y="262" width="22" height="9" rx="4"/></g><circle cx="106" cy="56" r="17" fill="#e6bf98" stroke="#2a2116" stroke-width="3"/><path d="M88 52 a18 18 0 0 1 36 -4 l13 4 l-13 3z" style="fill:var(--tc1,#26324a)" stroke="#2a2116" stroke-width="2"/></symbol>
+ <symbol id="swing" viewBox="0 0 200 300"><ellipse cx="96" cy="284" rx="62" ry="8" fill="#22433f" opacity=".55" transform="skewX(-30) translate(150 0)"/><path d="M70 82 L152 42" stroke="#2a2116" stroke-width="11" stroke-linecap="round"/><path d="M70 82 L152 42" stroke="#b9874f" stroke-width="6" stroke-linecap="round"/><g fill="none" stroke="#2a2116" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"><path d="M98 86 L100 158"/><path d="M100 158 L84 212 L78 266"/><path d="M100 158 L130 204 L138 254"/><path d="M98 94 L76 108 L70 82"/><path d="M98 96 L84 112 L72 84"/></g><g fill="none" style="stroke:var(--uni,#f3ecda)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M98 86 L100 158"/><path d="M100 158 L84 212 L78 266"/><path d="M100 158 L130 204 L138 254"/><path d="M98 94 L76 108 L70 82"/><path d="M98 96 L84 112 L72 84"/></g><g style="fill:var(--tc1,#26324a)"><rect x="66" y="262" width="22" height="9" rx="4"/><rect x="128" y="252" width="22" height="9" rx="4"/></g><circle cx="96" cy="58" r="17" fill="#e6bf98" stroke="#2a2116" stroke-width="3"/><path d="M114 54 a18 18 0 0 0 -36 -4 l-13 4 l13 3z" style="fill:var(--tc1,#26324a)" stroke="#2a2116" stroke-width="2"/></symbol>
+ <symbol id="crouch" viewBox="0 0 200 300"><ellipse cx="96" cy="284" rx="62" ry="8" fill="#22433f" opacity=".55" transform="skewX(-30) translate(150 0)"/><g fill="none" stroke="#2a2116" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"><path d="M88 134 L104 176"/><path d="M104 176 L66 206 L56 262"/><path d="M104 176 L142 206 L152 262"/><path d="M90 140 L84 184 L90 220"/><path d="M92 142 L112 180 L114 216"/></g><g fill="none" style="stroke:var(--uni,#f3ecda)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M88 134 L104 176"/><path d="M104 176 L66 206 L56 262"/><path d="M104 176 L142 206 L152 262"/><path d="M90 140 L84 184 L90 220"/><path d="M92 142 L112 180 L114 216"/></g><circle cx="90" cy="228" r="12" fill="#8a5a2e" stroke="#2a2116" stroke-width="3"/><g style="fill:var(--tc1,#26324a)"><rect x="44" y="258" width="22" height="9" rx="4"/><rect x="142" y="258" width="22" height="9" rx="4"/></g><circle cx="82" cy="114" r="17" fill="#e6bf98" stroke="#2a2116" stroke-width="3"/><path d="M100 110 a18 18 0 0 0 -36 -4 l-13 4 l13 3z" style="fill:var(--tc1,#26324a)" stroke="#2a2116" stroke-width="2"/></symbol>
+ <symbol id="cat" viewBox="0 0 200 300"><ellipse cx="96" cy="284" rx="62" ry="8" fill="#22433f" opacity=".55" transform="skewX(-30) translate(150 0)"/><g fill="none" stroke="#2a2116" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"><path d="M100 138 L100 196"/><path d="M100 196 L58 212 L70 262"/><path d="M100 196 L142 212 L130 262"/><path d="M96 148 L66 160 L56 142"/><path d="M104 150 L130 176 L122 198"/></g><g fill="none" style="stroke:var(--uni,#f3ecda)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M100 138 L100 196"/><path d="M100 196 L58 212 L70 262"/><path d="M100 196 L142 212 L130 262"/><path d="M96 148 L66 160 L56 142"/><path d="M104 150 L130 176 L122 198"/></g><path d="M60 216 L70 258 M140 216 L130 258" stroke="var(--tc1,#26324a)" stroke-width="12" stroke-linecap="round"/><rect x="84" y="134" width="32" height="54" rx="9" style="fill:var(--tc2,#8a1c1c)" stroke="#2a2116" stroke-width="3"/><circle cx="50" cy="134" r="15" fill="#8a5a2e" stroke="#2a2116" stroke-width="3"/><g style="fill:var(--tc1,#26324a)"><rect x="58" y="258" width="22" height="9" rx="4"/><rect x="120" y="258" width="22" height="9" rx="4"/></g><circle cx="100" cy="114" r="17" fill="#e6bf98" stroke="#2a2116" stroke-width="3"/><path d="M118 110 a18 18 0 0 0 -36 -4 l-13 4 l13 3z" style="fill:var(--tc1,#26324a)" stroke="#2a2116" stroke-width="2"/><rect x="88" y="106" width="24" height="24" rx="6" fill="none" stroke="#2a2116" stroke-width="3"/><path d="M88 114 H112 M88 121 H112 M100 106 V130" stroke="#2a2116" stroke-width="2"/></symbol>
+ <symbol id="kick" viewBox="0 0 200 300"><ellipse cx="96" cy="284" rx="62" ry="8" fill="#22433f" opacity=".55" transform="skewX(-30) translate(150 0)"/><g fill="none" stroke="#2a2116" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"><path d="M100 80 L98 154"/><path d="M98 154 L104 210 L100 266"/><path d="M98 154 L140 146 L134 194"/><path d="M100 90 L120 110 L106 124"/><path d="M100 92 L82 112 L102 124"/></g><g fill="none" style="stroke:var(--uni,#f3ecda)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M100 80 L98 154"/><path d="M98 154 L104 210 L100 266"/><path d="M98 154 L140 146 L134 194"/><path d="M100 90 L120 110 L106 124"/><path d="M100 92 L82 112 L102 124"/></g><circle cx="108" cy="122" r="11" fill="#8a5a2e" stroke="#2a2116" stroke-width="3"/><g style="fill:var(--tc1,#26324a)"><rect x="90" y="262" width="22" height="9" rx="4"/><rect x="124" y="190" width="22" height="9" rx="4"/></g><circle cx="100" cy="52" r="17" fill="#e6bf98" stroke="#2a2116" stroke-width="3"/><path d="M82 48 a18 18 0 0 1 36 -4 l13 4 l-13 3z" style="fill:var(--tc1,#26324a)" stroke="#2a2116" stroke-width="2"/></symbol>
+ <symbol id="reach" viewBox="0 0 200 300"><ellipse cx="96" cy="284" rx="62" ry="8" fill="#22433f" opacity=".55" transform="skewX(-30) translate(150 0)"/><g fill="none" stroke="#2a2116" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"><path d="M96 94 L108 162"/><path d="M108 162 L132 206 L126 262"/><path d="M108 162 L84 198 L58 212"/><path d="M98 100 L126 70 L144 40"/><path d="M98 102 L72 124 L60 148"/></g><g fill="none" style="stroke:var(--uni,#f3ecda)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M96 94 L108 162"/><path d="M108 162 L132 206 L126 262"/><path d="M108 162 L84 198 L58 212"/><path d="M98 100 L126 70 L144 40"/><path d="M98 102 L72 124 L60 148"/></g><circle cx="148" cy="32" r="12" fill="#8a5a2e" stroke="#2a2116" stroke-width="3"/><circle cx="150" cy="29" r="4.5" fill="#fff" stroke="#2a2116" stroke-width="1.5"/><g style="fill:var(--tc1,#26324a)"><rect x="116" y="258" width="22" height="9" rx="4"/><rect x="44" y="206" width="22" height="9" rx="4"/></g><circle cx="92" cy="70" r="17" fill="#e6bf98" stroke="#2a2116" stroke-width="3"/><path d="M74 66 a18 18 0 0 1 36 -4 l13 4 l-13 3z" style="fill:var(--tc1,#26324a)" stroke="#2a2116" stroke-width="2"/></symbol>
+ <filter id="paint" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>
+ <filter id="shade" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="b"/><feOffset in="b" dx="-7" dy="-4" result="o"/><feComposite in="SourceAlpha" in2="o" operator="arithmetic" k2="1" k3="-1" result="rim"/><feFlood flood-color="#2a1a0c" flood-opacity=".38"/><feComposite in2="rim" operator="in" result="sh"/><feComposite in="sh" in2="SourceGraphic" operator="atop" result="sh2"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="sh2"/></feMerge></filter>
+ <filter id="ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="1" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
  <symbol id="rib" viewBox="0 0 300 60" preserveAspectRatio="none"><path d="M18 10 L0 22 L14 34 L0 48 L30 48 L30 54 L270 54 L270 48 L300 48 L286 34 L300 22 L282 10 Z" style="fill:var(--tc1,#d9cba5)" stroke="#2a2116" stroke-width="1.5"/><path d="M30 6 L270 6 L270 50 L30 50 Z" fill="#f1e7cc" stroke="#6b5a3d" stroke-width="1.5"/></symbol>
 </defs></svg>
 
@@ -383,7 +468,7 @@ function render(){if(!cur)return;const c=card(),t=tierOf(st.ovr),p=cur.p,R=docum
   $('ovrV').textContent=st.ovr;$('moV').textContent=MONTHS[st.mo];
   front(c,t,p);value(c);try{history.replaceState(null,'','#'+[cur.id,cur.y,cur.kind,st.ovr,st.mo].join('-'))}catch(e){}}
 const POSFULL={'SP':'Starter','RP':'Reliever','CL':'Closer'};
-function bc(v){return v<60?'#e5534b':v<80?'#e8b33a':v<90?'#5dbb4a':v<100?'#3fa7a0':v<160?'#3f86e0':'#7b5cf0'}
+function bc(v){return 'var(--tier)'}
 let RK=0;function rr(lab,v,extra='',cls=''){const k=RK++;return `<div class="rr ${cls}"><div class="t"><span>${lab}</span><span data-v="${k}">${v}</span></div><div class="b"><i data-b="${k}" style="width:${Math.min(100,v/200*100)}%;background:${bc(v)}"></i></div>${extra}</div>`}
 let RSIG='';
 function sc(v,p){const k=RK++;return `<div class="sc"><b data-v="${k}">${v}</b><div class="b"><i data-b="${k}" style="width:${Math.min(100,v/200*100)}%;background:${bc(v)}"></i></div>${p!=null?`<span class="pp" style="color:${pcol(p)}">${ord(p)}</span>`:'<span class="pp"></span>'}</div>`}
@@ -417,7 +502,9 @@ const TEAMN={};[[['NYA'],'Yankees'],[['BOS'],'Red Sox'],[['BS1'],'Red Stockings'
  [['MIN'],'Twins'],[['WS1'],'Senators'],[['WS2'],'Senators'],[['SDN'],'Padres'],[['PHA','KC1','OAK'],'Athletics'],[['KCA'],'Royals'],[['TEX'],'Rangers'],[['SEA'],'Mariners'],[['SE1'],'Pilots'],[['TOR'],'Blue Jays'],
  [['MON'],'Expos'],[['COL'],'Rockies'],[['LAA','CAL','ANA','LAT'],'Angels'],[['ARI'],'D-backs'],[['WAS'],'Nationals'],[['MIL','ML4'],'Brewers'],[['TBA'],'Rays'],[['FLO','MIA'],'Marlins'],[['NEL'],'Negro Leagues']
 ].forEach(([ks,n])=>ks.forEach(k=>TEAMN[k]=n));
-function scriptName(code,y){return TEAMN[code]||("Class of '"+String(y).slice(2))}
+const LEAGUEN={NEL:'Negro Leagues'};
+function scriptName(code,y){return LEAGUEN[code]?'':TEAMN[code]||("Class of '"+String(y).slice(2))}
+function fitScript(){const el=document.querySelector('#pt .script'),pt=$('pt');if(!el||!pt)return;el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize);const max=pt.clientWidth*.56;while(el.scrollWidth>max&&fs>6){fs-=.5;el.style.fontSize=fs+'px'}}
 function teamCols(code){return TEAMC[code]||OLDC[hs(code||'x')%OLDC.length]}
 function poseFor(H,pos,r){if(!H)return pk(r,['pit','pit','kick']);const p=POSN[pos];
   const pool=p==='C'?['cat','cat','bat','swing']:['1B','2B','3B','SS'].includes(p)?['bat','swing','crouch']:['LF','CF','RF'].includes(p)?['bat','swing','reach']:['bat','swing'];return pk(r,pool)}
@@ -449,16 +536,49 @@ function sceneSVG(r,pose,tc){const tod=pk(r,['day','day','day','dusk','night','n
   else if(pose==='bat'||pose==='swing'||pose==='cat')o+=`<ellipse cx="50" cy="123" rx="48" ry="10" fill="#c99360"/><path d="M14 115h20v13M86 115h-20v13" fill="none" stroke="#f3ecda" stroke-width=".8"/>`+(pose==='cat'?`<path d="M44 118h12v3l-6 4l-6-4z" fill="#f3ecda"/>`:'');
   else if(pose==='crouch')o+=`<path d="M-10 128Q50 100 110 128Z" fill="#c99360"/>`;
   return `<svg class="bg" viewBox="0 0 100 128" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${o}</svg>`}
+const eraOf=y=>y<1920?'tobacco':y<1946?'deco':y<1980?'painted':'modern';
+// ornament frame drawn over the card border, one kit per tier
+function ornSVG(tier,tc){const G={Iron:['#c4cad1','#5a6069'],Bronze:['#f2c08f','#7a431c'],Silver:['#ffffff','#7d8894'],Gold:['#fff0a0','#9a7410'],Diamond:['#e8fcff','#2a8fbf'],Perfect:['#ffd166','#e2365f']}[tier];
+  // everything is clipped to the border band: the card edge minus the picture window
+  const W=[6,6,94,121];
+  const d=`<defs><linearGradient id="og" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${G[0]}"/><stop offset=".5" stop-color="${G[1]}"/><stop offset="1" stop-color="${G[0]}"/></linearGradient>
+   <linearGradient id="oh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff4d6d"/><stop offset=".25" stop-color="#ffd166"/><stop offset=".5" stop-color="#06d6a0"/><stop offset=".75" stop-color="#4cc9f0"/><stop offset="1" stop-color="#7b5cff"/></linearGradient>
+   <clipPath id="band"><path clip-rule="evenodd" d="M0 0H100V140H0ZM${W[0]} ${W[1]}H${W[2]}V${W[3]}H${W[0]}Z"/></clipPath></defs>`;
+  const st=tier==='Perfect'?'url(#oh)':'url(#og)',ink='#2a2116',mx=3,spots=[[mx,3],[100-mx,3],[mx,34],[100-mx,34],[mx,63.5],[100-mx,63.5],[mx,93],[100-mx,93]];
+  let o=`<rect x="1.3" y="1.3" width="97.4" height="137.4" rx="1.6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".45"/><rect x="2" y="2" width="96" height="136" rx="1.3" fill="none" stroke="${ink}" stroke-opacity=".35" stroke-width=".3"/>`;
+  if(tier!=='Iron'){for(let x=4;x<=96;x+=2.6)o+=`<circle cx="${x.toFixed(1)}" cy=".95" r=".5" fill="${st}"/><circle cx="${x.toFixed(1)}" cy="139.05" r=".5" fill="${st}"/>`;for(let y=4;y<=136;y+=2.6)o+=`<circle cx=".95" cy="${y.toFixed(1)}" r=".5" fill="${st}"/><circle cx="99.05" cy="${y.toFixed(1)}" r=".5" fill="${st}"/>`}
+  o+=`<rect x="${W[0]-1}" y="${W[1]-1}" width="${W[2]-W[0]+2}" height="${W[3]-W[1]+2}" fill="none" stroke="${ink}" stroke-opacity=".55" stroke-width="1.6"/><rect x="${W[0]-1}" y="${W[1]-1}" width="${W[2]-W[0]+2}" height="${W[3]-W[1]+2}" fill="none" stroke="${st}" stroke-width="1"/>`;
+  const at=(x,y,b)=>`<g transform="translate(${x} ${y})">${b}</g>`;
+  const star=r=>`<path d="M0 ${-r}L${r*.28} ${-r*.28}L${r} 0L${r*.28} ${r*.28}L0 ${r}L${-r*.28} ${r*.28}L${-r} 0L${-r*.28} ${-r*.28}Z" fill="#fff" stroke="${ink}" stroke-width=".2"/>`;
+  const E={
+    Iron:`<circle r="1.9" fill="url(#og)" stroke="${ink}" stroke-width=".35"/><path d="M-1.1 0h2.2" stroke="${ink}" stroke-width=".45"/>`,
+    Bronze:`<circle r="1.9" fill="${st}" stroke="${ink}" stroke-width=".3"/><circle r=".8" fill="none" stroke="${ink}" stroke-width=".3"/>`,
+    Silver:`<path d="M0 -2.4L1.5 0L0 2.4L-1.5 0Z" fill="${st}" stroke="${ink}" stroke-width=".3"/>`,
+    Gold:[0,45,90,135].map(a=>`<ellipse rx="2.1" ry=".75" transform="rotate(${a})" fill="${st}" stroke="${ink}" stroke-width=".2"/>`).join('')+`<circle r=".7" fill="${ink}"/>`,
+    Diamond:`<path d="M0 -2.6L2 0L0 2.6L-2 0Z" fill="url(#og)" stroke="${ink}" stroke-width=".3"/><path d="M-2 0H2M0 -2.6L-.7 0L0 2.6L.7 0Z" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width=".2"/>`,
+    Perfect:star(2.6)}[tier];
+  o+=spots.map(([x,y])=>at(x,y,E)).join('');
+  if(tier==='Gold'||tier==='Diamond'||tier==='Perfect')for(const [x,y] of [[mx,18.5],[100-mx,18.5],[mx,48.7],[100-mx,48.7],[mx,78.2],[100-mx,78.2],[mx,107],[100-mx,107],[30,3],[70,3]])o+=at(x,y,tier==='Gold'?`<circle r=".7" fill="${st}" stroke="${ink}" stroke-width=".15"/>`:star(1.1));
+  return `<svg class="orn" viewBox="0 0 100 140" aria-hidden="true">${d}<g clip-path="url(#band)">${o}</g></svg>`}
 function front(c,t,p){const nm=p[0];const H=cur.kind==='H';const pos=H?POSN[cur.inp.pos]:cur.inp.role;
   const thr=p[2]==='L'?'LHP':'RHP',bats={L:'L',R:'R',B:'S'}[p[1]]||p[1];
   const line2=H?`${pos} · Bats ${esc(bats)} / ${cur.y}`:`${thr} ${POSFULL[pos]||pos} / ${cur.y}`;
   const r=rng(hs(cur.id+'|'+cur.y+'|'+cur.kind)),pose=poseFor(H,cur.inp.pos,r),tc=teamCols(cur.inp.team);
   const flip=H?(p[1]==='L'||(p[1]==='B'&&r()<.5)):p[2]==='L';
-  const pt=$('pt');pt.dataset.tier=t[0];pt.style.setProperty('--tc1',tc[0]);pt.style.setProperty('--tc2',tc[1]);
-  pt.innerHTML=`<div class="scene">${sceneSVG(r,pose,tc)}<svg viewBox="0 0 200 300"><use href="#${pose}"${flip?' transform="translate(200 0) scale(-1 1)"':''}/></svg></div>
+  const pt=$('pt'),era=eraOf(cur.y);pt.dataset.tier=t[0];pt.dataset.era=era;pt.style.setProperty('--tc1',tc[0]);pt.style.setProperty('--tc2',tc[1]);
+  pt.style.setProperty('--uni',era==='tobacco'?'#ece2cb':r()<.6?'#f4efe2':'#c7cbd0');
+  pt.innerHTML=`<div class="scene">${sceneSVG(r,pose,tc)}<div class="rays"></div><svg class="fig" viewBox="0 0 200 300"><use filter="url(#shade)" href="#${pose}"${flip?' transform="translate(200 0) scale(-1 1)"':''}/></svg></div>
    <div class="script">${esc(scriptName(cur.inp.team,cur.y))}</div><div class="plate"><b>${st.ovr}</b></div><div class="tierchip">${t[0].toUpperCase()}</div>
-   <div class="scroll2"><svg viewBox="0 0 300 60" preserveAspectRatio="none"><use href="#rib"/></svg><div class="nm"><b>${esc(nm)}</b><span>${line2}</span></div></div><div class="foil"></div>`;
-  $('under').innerHTML=`<span class="chip"><i class="sw" style="background:linear-gradient(135deg,${tc[0]} 50%,${tc[1]} 50%)"></i>${esc(cur.inp.team)} · released ${MONTHS[st.mo]}</span><button class="cpy" id="cpy">Copy link</button>`;
+   <div class="scroll2"><svg viewBox="0 0 300 60" preserveAspectRatio="none"><use href="#rib"/></svg><div class="nm"><b>${esc(nm)}</b><span>${line2}</span></div></div>${ornSVG(t[0],tc)}<div class="litho"></div><div class="foil"></div>`;
+  $('under').innerHTML=`<span class="chip"><i class="sw" style="background:linear-gradient(135deg,${tc[0]} 50%,${tc[1]} 50%)"></i>${esc(LEAGUEN[cur.inp.team]||cur.inp.team)}</span><button class="cpy" id="cpy" aria-label="Copy link">Link</button>`;
+  requestAnimationFrame(fitScript);
+  // the season's real line, under card and ratings
+  const ic=cur.inp.c,cell=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;let ln='';
+  if(H){const PA=cur.inp.s.PA,ab=Math.max(1,ic.AB),ob=(ic.H+ic.BB+ic.HBP)/Math.max(1,ic.AB+ic.BB+ic.HBP+ic.SF),sl=(ic.H+ic['2B']+2*ic['3B']+3*ic.HR)/ab;
+    ln=cell('PA',PA)+cell('AVG / OBP / SLG',`${f3(ic.H/ab)} / ${f3(ob)} / ${f3(sl)}`)+cell('HR',ic.HR)+cell('2B / 3B',`${ic['2B']} / ${ic['3B']}`)+cell('BB%',(ic.BB/PA*100).toFixed(1))+cell('K%',(ic.SO/PA*100).toFixed(1))+cell('SB',ic.SB)}
+  else{const ip=ic.IPouts/3,bf=Math.max(1,ic.BFP);
+    ln=cell('IP',`${Math.floor(ic.IPouts/3)}.${Math.round(ic.IPouts)%3}`)+cell('G / GS',`${ic.G} / ${ic.GS}`)+cell('K%',(ic.SO/bf*100).toFixed(1))+cell('BB%',(ic.BB/bf*100).toFixed(1))+cell('HR/9',(ic.HR/Math.max(1,ip)*9).toFixed(2))+cell('WHIP',((ic.H+ic.BB)/Math.max(1,ip)).toFixed(2))+(ic.SV?cell('SV',ic.SV):'')}
+  $('line').innerHTML=ln;
   // quick panel (overall ratings next to the card)
   RK=0;let q='';
   if(H){const pp=POSN[cur.inp.pos];const dv=c['Pos Rating '+pp];
@@ -496,8 +616,7 @@ function dtHTML(d,tn){const r=Math.round(d);const cls=r>=3?'up':r<=-3?'dn':'eq';
 function vbars(ix,rating,med){const sx=v=>Math.max(0,Math.min(100,(v-40)/(200-40)*100)),cx=v=>Math.max(0,Math.min(100,v/220*100));
   return `<div class="vb"><i style="left:${Math.min(sx(100),sx(ix))}%;width:${Math.abs(sx(ix)-sx(100))}%;background:var(--mut)"></i><span class="mid" style="left:${sx(100)}%"></span></div>
    <div class="vb"><i style="left:0;width:${cx(rating)}%;background:var(--tier)"></i><span class="mid" style="left:${cx(med)}%"></span></div>`}
-function pcol(p){// low = blue, mid = grey, high = red
-  const lo=[44,90,160],mid=[170,170,175],hi=[210,45,73];const a=p<50?lo:hi,b=mid,u=p<50?(50-p)/50:(p-50)/50;return `rgb(${a.map((v,i)=>Math.round(b[i]+(v-b[i])*u)).join(',')})`}
+function pcol(p){return '#9aa6b2'} // neutral: the number carries the meaning
 function back(c){const i=cur.inp,H=cur.kind==='H',t=tierOf(st.ovr),sfx=side==='R'?' vR':' vL';
   const ss=(side==='R'?i.rR:i.rL)||i.s,small=!(side==='R'?i.sR:i.sL);
   for(const x of $('seg').children)x.textContent=(x.dataset.s==='R'?'vs R':'vs L')+(H?'HP':'HB');
@@ -539,8 +658,21 @@ const badge=o=>{const t=TIERS[tierIx(o)];return `<span class="tb" style="backgro
 function sideSeasons(id,kind){const out=[],src=kind==='H'?D.bat:D.pit,p=IDM.get(id);if(!p)return out;
   for(const y of p.yrs){if(!src[id+'|'+y])continue;const i=kind==='H'?hitInput(id,y):pitInput(id,y);if(!i)continue;out.push({y,i,...gradeOf(kind,i)})}return out}
 function profOf(kind,s){if(s.p)return s.p;const ov=profOvr(s.o);s.card=kind==='H'?hitCard(M,s.i,ov,CLASS_MO,'7'):pitCard(M,s.i,ov,CLASS_MO,'7');return s.p=kind==='H'?hitProfile(M,s.card,ov):pitProfile(M,s.card,ov)}
-function divBars(kind,p){const sc=kind==='H'?60:30;return `<div class="dv">${p.skills.map((k,j)=>{const v=p.d[j]*1000,w=Math.min(50,Math.abs(v)/sc*50);
-  return `<span>${SKL[k]}</span><span class="t"><i class="${v>=0?'pos':'neg'}" style="${v>=0?'left:50%':'right:50%'};width:${w.toFixed(1)}%"></i></span><span class="v">${pts(p.d[j])}</span>`}).join('')}</div>`}
+// card strength: every row is the card's rating against the typical card at the same overall, then what that gap is worth
+function divBars(kind,p,ex={}){const H=kind==='H',r0=x=>Math.round(x);
+  const rows=p.skills.map((k,j)=>({l:SKL[k],v:p.vals[j],t:p.refv[j],d:p.d[j]}));
+  if(H&&p.spd)rows.push({l:'Speed',v:p.spd.v,t:p.spd.t,d:p.spd.d});
+  const mx=Math.max(H?15:8,...rows.map(x=>Math.abs(x.d*1000)),Math.abs(p.total*1000)),w=x=>Math.abs(x*1000)/mx*36;
+  const bar=(x,txt,cls='')=>{const r=Math.round(x*1000),c=r>0?'pos':r<0?'neg':'nil';return `<span class="dt"><i class="${c} ${cls}" style="${x>=0?'left:50%':'right:50%'};width:${w(x).toFixed(1)}%"></i><b class="${c}t" style="${x>=0?`left:calc(50% + ${w(x).toFixed(1)}% + 6px)`:`right:calc(50% + ${w(x).toFixed(1)}% + 6px)`}">${txt??(r===0?'0':pts(x))}</b></span>`};
+  const lab=(a,v,t)=>`<span class="dl">${a}<small>${r0(v)} <em>vs ${r0(t)}</em></small></span>`;
+  let h=rows.map(x=>`<div class="dvr">${lab(x.l,x.v,x.t)}${bar(x.d)}</div>`).join('');
+  h+=`<div class="dvr net"><span class="dl">Net<small>${H?'wOBA':'allowed'} ${f3(p.value)} <em>vs ${f3(p.typical)}</em></small></span>${bar(p.total)}</div>`;
+  // rows in other units sit under a dashed line: stamina in rating points, position in overall points
+  const rt=[];if(!H&&p.sta)rt.push({l:'Stamina',sub:`${r0(p.sta.v)} <em>vs ${r0(p.sta.t)}</em>`,g:p.sta.v-p.sta.t,u:'rtg',m:15});
+  if(ex.pos)rt.push({l:ex.pos.pos+' spot',sub:'credit in the overall',g:ex.pos.d,u:'ovr',m:5});
+  h+=rt.map(x=>{const g=Math.round(x.g*(x.u==='ovr'?10:1))/(x.u==='ovr'?10:1),c=g>0?'pos':g<0?'neg':'nil',w2=Math.min(24,Math.abs(g)/Math.max(x.m,Math.abs(g))*24);
+    return `<div class="dvr rtg"><span class="dl">${x.l}<small>${x.sub}</small></span><span class="dt"><i class="${c}" style="${g>=0?'left:50%':'right:50%'};width:${w2.toFixed(1)}%"></i><b class="${c}t" style="${g>=0?`left:calc(50% + ${w2.toFixed(1)}% + 6px)`:`right:calc(50% + ${w2.toFixed(1)}% + 6px)`}">${g>0?'+':g<0?'−':''}${Math.abs(g)} <em>${x.u}</em></b></span></div>`}).join('');
+  return `<div class="dv2">${h}</div>`}
 let ALL=null; // every career, built in the background after the first card is up
 function buildAll(){const kh=Object.keys(D.bat),kp=Object.keys(D.pit),acc=new Map(),full={H:{},SP:{},RP:{}};let a=0,b=0;
   const add=(k,kind)=>{const [id,ys]=k.split('|'),y=+ys,i=kind==='H'?hitInput(id,y):pitInput(id,y);if(!i)return;const g=gradeOf(kind,i);
@@ -557,47 +689,56 @@ const ROLEW={H:'hitter',SP:'starter',RP:'reliever'};
 function renderClass(){if(!cur||!NM)return;const kind=cur.kind,H=kind==='H',S=cur.S||[],s=S.find(x=>x.y===cur.y);if(!s){$('clsS').innerHTML=$('clsC').innerHTML='';return}
   // season
   const p=profOf(kind,s),tg=profileTag(p),ov=clampO(s.o),pov=profOvr(s.o),full=H?fullPA(NM,s.y,s.i.team):fullPA(NM,s.y,s.i.team)/3.1*((s.i.s.GS/Math.max(1,s.i.s.G))+(1-s.i.s.GS/Math.max(1,s.i.s.G))/3);
-  let where='';
-  if(s.fill>0)where=`<b>${H?s.i.s.PA+' PA':s.i.s.IP.toFixed(0)+' IP'}</b> of a ${Math.round(full)} ${H?'PA':'IP'} full load; the missing ${Math.round(s.fill*100)}% is graded as bench-level play`;
+  const C2=(k,v,sub='')=>`<div><span>${k}</span><b>${v}</b>${sub?`<em>${sub}</em>`:''}</div>`,cells=[];
+  if(s.fill>0)cells.push(C2('Workload',`${H?s.i.s.PA:s.i.s.IP.toFixed(0)} / ${Math.round(full)}`,`${H?'PA':'IP'} · rest graded as bench`));
   else if(ALL){let n=0,r=0;for(let y=s.y-5;y<=s.y+5;y++){const a=ALL.full[s.grp][y];if(a){n+=a.length;for(const v of a)if(v>s.o)r++}}
-    where=`<b>${ord(r+1)}</b> of ${n.toLocaleString()} full ${ROLEW[s.grp]} seasons, ${Math.max(1871,s.y-5)}–${Math.min(2025,s.y+5)} <b>(top ${((r+1)/n*100).toFixed((r+1)/n<.1?1:0)}%)</b>`}
-  else where='Full season · ranking against its era…';
-  const extra=[];
-  extra.push(`${H?'wOBA':'wOBA allowed'} <b>${f3(p.value)}</b> vs ${f3(p.typical)} for a typical ${pov}: <b>${Math.abs(p.total)<.0005?'plays to its overall':(p.total>0?'plays up ':'plays down ')+pts(p.total)}</b>`);
-  const spl=s.i.sR&&s.i.sL?splitType(M,kind,H?cur.p[1]:cur.p[2],s.card,pov):null;extra.push(`Split type <b>${spl?stLab(kind,spl.t):'no split data'}</b>${spl?' ('+pts(spl.gap)+')':''}`);
-  if(H){const v=hval(s.card);if(s.i.sR&&s.i.sL)extra.push(`vs RHP <b>${f3(v.r)}</b> · vs LHP <b>${f3(v.l)}</b>`);extra.push(`Speed <b>${s.card.Speed}</b>${s.card.Speed>=88?' (plus)':s.card.Speed<=47?' (slow)':''}`)}
-  else{const v=pval(s.card);if(s.i.sR&&s.i.sL)extra.push(`vs RHB <b>${f3(v.r)}</b> · vs LHB <b>${f3(v.l)}</b>`);extra.push(`Stamina <b>${s.card.Stamina}</b> · ${(s.i.s.IP/Math.max(1,s.i.s.G)).toFixed(1)} IP a game`)}
-  $('clsS').innerHTML=`<div class="cph">${badge(ov)}<h2>${s.y} season</h2><span class="ov">${ov}</span></div>
-   <p class="cl">${where}. Before era levelling: ${Math.round(s.raw)}.</p>
-   <div class="ptag">${tagText(kind,tg)}<small>points of wOBA against a typical ${pov}${ov>pov?' · a Perfect season is profiled on its 99 card':''}</small></div>${divBars(kind,p)}
-   <div class="kv">${extra.map(x=>`<span>${x}</span>`).join('')}</div>`;
+    cells.push(C2('Top',((r+1)/n*100).toFixed((r+1)/n<.1?1:0)+'%',`${(r+1).toLocaleString()} / ${n.toLocaleString()} ${ROLEW[s.grp]}s ${String(Math.max(1871,s.y-5)).slice(2)}–${String(Math.min(2025,s.y+5)).slice(2)}`))}
+  const ea=Math.round(s.o)-Math.round(s.raw);cells.push(C2('Era',ea>0?'+'+ea:ea<0?'−'+Math.abs(ea):'0',`raw ${Math.round(s.raw)}`));
+  if(H){const pp=POSN[s.i.pos];cells.push(C2('Position',pp,pp==='DH'?'no glove':`${s.i.games[pp]||'–'} G`))}
+  else cells.push(C2('Role',s.i.role,s.i.role==='SP'?`${s.i.s.GS} GS · ${(s.i.s.IP/Math.max(1,s.i.s.G)).toFixed(1)} IP a game`:`${s.i.s.G} G`));
+  const spl=s.i.sR&&s.i.sL?splitType(M,kind,H?cur.p[1]:cur.p[2],s.card,pov):null;
+  if(spl){const v=H?hval(s.card):pval(s.card);cells.push(C2('Splits',stLab(kind,spl.t),`vs R ${f3(v.r)} · vs L ${f3(v.l)}`).replace('<div>','<div class="w2">'))}
+  // position credit: what the overall model pays for the spot he plays, against the average spot
+  const PCO=M.hit.stock.slice(15,24),PCM=PCO.reduce((a,b)=>a+b,0)/9,PNS=['C','1B','2B','3B','SS','LF','CF','RF','DH'];
+  const glove=x=>{if(kind!=='H')return null;const pp=POSN[x.i.pos],k=PNS.indexOf(pp);return k<0?null:{pos:pp,d:PCO[k]-PCM}};
+  $('clsS').innerHTML=`<div class="cph"><h2>${s.y} season</h2></div><div class="cells">${cells.join('')}</div>
+   <div class="ptag">${tagText(kind,tg)}<small>card ratings vs a typical ${pov} · points of wOBA</small></div>${divBars(kind,p,{pos:glove(s)})}`;
   // career
   const k=careerOf(S),arc=arcOf(S),y0=S[0].y,y1=S[S.length-1].y,by={};for(const x of S)by[x.y]=x;const yrs=[];for(let y=y0;y<=y1;y++)yrs.push(y);
-  const top=Math.max(105,Math.min(125,Math.max(...S.map(x=>x.o))));const hgt=o=>Math.max(3,(Math.min(top,o)-35)/(top-35)*100);
-  const cols=yrs.map(y=>{const x=by[y];if(!x)return '<span></span>';const t=TIERS[tierIx(x.o)];
-    return `<button data-y="${y}" class="${x.fill>=.5?'part':''}" aria-pressed="${y===cur.y}" title="${y}: ${Math.round(x.o)} ${t[0]}${x.fill>0?' (short season)':''}" aria-label="${y}, ${Math.round(x.o)} ${t[0]}" style="height:${hgt(x.o).toFixed(1)}%;background:${t[3]}"></button>`}).join('');
-  const sc=H?40:20,cell=v=>{const u=Math.min(1,Math.abs(v*1000)/sc);return u<.2?'':`background:color-mix(in srgb,${v>0?'light-dark(#1d7a3e,#5fd38a)':'light-dark(#b3261e,#ff7b72)'} ${Math.round(25+75*u)}%,var(--panel))`};
-  const skills=H?HSKILL:PSKILL;const rows=skills.map((sk,j)=>`<span class="lb">${SKS[sk]}</span><div class="hr">${yrs.map(y=>{const x=by[y];return x?`<i style="${cell(profOf(kind,x).d[j])}"></i>`:'<span></span>'}).join('')}</div>`).join('');
-  const step=yrs.length>24?10:5,axis=yrs.map(y=>`<span>${y%step===0||y===y0&&(y%step>1||yrs.length<4)?y:''}</span>`).join('');
-  const best=S.slice().sort((a,b)=>b.o-a.o).slice(0,7),pk={skills,d:skills.map((_,j)=>best.reduce((t,x)=>t+profOf(kind,x).d[j],0)/best.length)},ptg=profileTag(pk);
+  const skills=H?HSKILL:PSKILL;
+  const best=S.slice().sort((a,b)=>b.o-a.o).slice(0,7),PB=best.map(x=>profOf(kind,x)),av=f=>PB.reduce((t,x)=>t+f(x),0)/PB.length;
+  const pk={skills,d:skills.map((_,j)=>av(x=>x.d[j])),vals:skills.map((_,j)=>av(x=>x.vals[j])),refv:skills.map((_,j)=>av(x=>x.refv[j])),total:av(x=>x.total),value:av(x=>x.value),typical:av(x=>x.typical),
+    spd:H?{v:av(x=>x.spd.v),t:av(x=>x.spd.t),d:av(x=>x.spd.d)}:null,sta:H?null:{v:av(x=>x.sta.v),t:av(x=>x.sta.t)}},ptg=profileTag(pk);
+  let cdef=null;if(H){const G=best.map(x=>glove(x)).filter(Boolean);if(G.length){const cnt={};for(const g of G)cnt[g.pos]=(cnt[g.pos]||0)+1;const pos=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];cdef=G.find(g=>g.pos===pos)}}
   const rk=ALL?`<b>${ord(above(ALL.rank[kind],k.o)+1)}</b> of ${ALL.rank[kind].length.toLocaleString()} ${H?'hitter':'pitcher'} careers`:'ranking…';
   const oth=H?'P':'H',OS=sideSeasons(cur.id,oth),ok=OS.length?careerOf(OS):null;
   const alt=ok&&ok.full>=1?`<button class="alt" id="altSide">${oth==='P'?'Pitching':'Hitting'} career: ${TIERS[tierIx(ok.o)][0]} ${Math.round(ok.o)} →</button>`:'';
   const tn=i=>TIERS[i][0];
   $('clsC').innerHTML=`<div class="cph">${badge(k.o)}<h2>Career${H?'':' on the mound'}</h2><span class="ov">${Math.round(k.o)}</span></div>
-   <p class="cl">${S.length} season${S.length>1?'s':''}, ${y0}–${y1} · peak <b>${Math.round(k.peak)}</b> (best 7) · body <b>${Math.round(k.body)}</b> (best 15) · ${rk}</p>
+   <div class="cells">${[['Seasons',S.length,`${y0}–${String(y1).slice(2)}`],['Peak',Math.round(k.peak),'best 7'],['Body',Math.round(k.body),'best 15'],['Rank',ALL?`${(above(ALL.rank[kind],k.o)+1).toLocaleString()} / ${ALL.rank[kind].length.toLocaleString()}`:'…',H?'hitter careers':'pitcher careers']].map(([a,b,c])=>`<div><span>${a}</span><b>${b}</b><em>${c}</em></div>`).join('')}</div>
    <div class="ptag">${arc.shape}<small>${tn(arc.path[0])} ▸ ${tn(arc.path[1])} ▸ ${tn(arc.path[2])}</small></div>
-   <div class="arcw"><span></span><div class="arc" id="arc">${cols}</div>${rows}<span></span><div class="yx">${axis}</div></div>
-   <div class="ptag">${tagText(kind,ptg)}<small>average of his best ${best.length} season${best.length>1?'s':''}</small></div>${divBars(kind,pk)}${alt}`;
+   ${arcChart(S,cur.y)}
+   <div class="ptag">${tagText(kind,ptg)}<small>best ${best.length} season${best.length>1?'s':''}</small></div>${divBars(kind,pk,{pos:cdef})}${alt}`;
   const al=$('altSide');if(al)al.onclick=()=>{const b=OS.slice().sort((a,b)=>b.o-a.o)[0];pick(cur.id,b.y,oth)}}
-$('clsC').addEventListener('click',e=>{const b=e.target.closest('.arc button');if(b&&cur)pick(cur.id,+b.dataset.y,cur.kind)});
+$('clsC').addEventListener('click',e=>{const b=e.target.closest('#arc button');if(b&&cur)pick(cur.id,+b.dataset.y,cur.kind)});
+// career arc: one bar per season on tier bands, gaps for missing years
+function arcChart(S,sel){const hi=Math.max(105,Math.min(130,Math.ceil(Math.max(...S.map(x=>x.o))/5)*5+5)),lo=40,Y=v=>(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*100;
+  const n=S.length,pkS=S.reduce((a,b)=>b.o>a.o?b:a),showAll=n<=14,keep=new Set();
+  if(!showAll){const pr=[S.findIndex(x=>x.y===sel),S.indexOf(pkS),0,n-1];for(const i of pr)if(i>=0&&![...keep].some(k=>Math.abs(k-i)<=1))keep.add(i)}
+  const bands=TIERS.map((t,i)=>{const a=i?[60,70,80,90,100][i-1]:lo,b=i<5?[60,70,80,90,100][i]:hi;return `<div class="ab" style="bottom:${Y(a)}%;height:${Y(b)-Y(a)}%;--c:${t[3]}"><span>${t[0]}</span></div>`}).join('');
+  let cols='',yrs='';S.forEach((x,i)=>{if(i&&x.y-S[i-1].y>1){cols+=`<span class="agap" title="${S[i-1].y+1}–${x.y-1}: no season"></span>`;yrs+='<span class="agap"></span>'}
+    const t=TIERS[tierIx(x.o)],o=Math.round(x.o),lab=showAll||keep.has(i);
+    cols+=`<button data-y="${x.y}" class="${x.fill>=.5?'part':''}" aria-pressed="${x.y===sel}" aria-label="${x.y}, ${o} ${t[0]}${x.fill>0?', short season':''}"><i style="height:${Y(x.o).toFixed(1)}%;background:${t[3]}"></i>${lab?`<b style="bottom:calc(${Y(x.o).toFixed(1)}% + 2px)">${o}</b>`:''}</button>`;
+    yrs+=`<span>${(showAll?(n<=8||x.y===sel||i===0||i===n-1):keep.has(i))?`'${String(x.y).slice(2)}`:''}</span>`});
+  return `<div class="ac"><div class="ap">${bands}<div class="acol" id="arc">${cols}</div></div><div class="ay">${yrs}</div>
+   ${S.some(x=>x.fill>=.5)?'<p class="al"><span><i class="sw2"></i>short season</span></p>':''}</div>`}
 // ---- explore: season and career lists, and the grid of types ----
 const STS=['Even','Strong vR','Strong vL','Extreme vR','Extreme vL','Reverse','Two-faced','No split data'];
 const SHAPES=['Rise and fall','Long prime','Early peak','Late bloomer','Second act','Level line','Brief stay'];
 const vtKey=r=>(r.c||'-')+'|'+(r.d||'-');
 const vtLab=(kind,c,d)=>(c?CN[kind][c][0]:'Even')+(d?' · '+CN[kind][d][1]:(c?' · no hole':''));
 const stLab=(kind,t)=>t.replace(' vR',kind==='H'?' vs RHP':' vs RHB').replace(' vL',kind==='H'?' vs LHP':' vs LHB');
-const X={gsrc:'seasons',gview:'full',tab:'card',kind:'H',tier:'',vt:'',st:'',dec:'',shape:'',odd:false,q:'',sort:'o',n:100};
+const X={pos:'',gsrc:'seasons',gview:'full',tab:'card',kind:'H',tier:'',vt:'',st:'',dec:'',shape:'',odd:false,q:'',sort:'o',n:100};
 let EX=null,EXP=0;
 function buildLists(acc){const ids=[...acc.keys()],L={H:[],P:[]},CR={H:[],P:[]};let n=0;
   const step=()=>{const t=performance.now();
@@ -619,7 +760,7 @@ function buildLists(acc){const ids=[...acc.keys()],L={H:[],P:[]},CR={H:[],P:[]};
     for(const kind of ['H','P']){for(const r of L[kind])cnt[kind][vtKey(r)]=(cnt[kind][vtKey(r)]||0)+1;for(const k in cnt[kind])if(cnt[kind][k]/L[kind].length<.01)rare[kind].add(k);
       for(const r of L[kind]){r.f=(r.st==='Reverse'||r.st==='Two-faced'?1:0)+(rare[kind].has(vtKey(r))?1:0)+(r.lop?1:0)}
       for(const r of CR[kind])r.f=(r.st==='Reverse'?1:0)+(rare[kind].has(vtKey(r))?1:0)}
-    EX={L,CR,cnt,rare};$('exst').textContent='';if(X.tab!=='card')exBar(),exBody()};
+    EX={L,CR,cnt,rare};$('exst').textContent='';fCount();if(fWait){$('status').textContent='';$('genBtn').click()}if(X.tab!=='card')exBar(),exBody()};
   step()}
 function setTab(t){X.tab=t;X.n=100;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t===t);const card=t==='card';
   document.querySelector('.ctlband').hidden=!card;document.querySelector('main').hidden=!card;$('ex').hidden=card;
@@ -631,7 +772,7 @@ function exBar(){const k=X.kind,H=k==='H',t=X.tab;let h=`<div class="seg" id="ex
     h+=`<select id="f_tier" aria-label="Tier">${opt('','All tiers',X.tier)}${TIERS.slice().reverse().map((x,i)=>opt(String(5-i),x[0],X.tier)).join('')}</select>`;
     h+=`<select id="f_vt" aria-label="Value type">${opt('','All value types',X.vt)}<optgroup label="Carried by">${Object.entries(fam).sort((a,b)=>b[1]-a[1]).map(([c,v])=>opt('c:'+c,(c==='-'?'Nothing (even)':CN[k][c][0])+` · ${(v/n*100).toFixed(0)}%`,X.vt)).join('')}</optgroup><optgroup label="Exact type">${types.map(([key,c])=>{const [a,b]=key.split('|');return opt(key,vtLab(k,a==='-'?null:a,b==='-'?null:b)+` · ${(c/n*100).toFixed(1)}%`,X.vt)}).join('')}</optgroup></select>`;
     h+=`<select id="f_st" aria-label="Split type">${opt('','All split types',X.st)}${opt('q','Quirky (reverse or two-faced)',X.st)}${opt('b:Strong','Strong (either hand)',X.st)}${opt('b:Extreme','Extreme (either hand)',X.st)}${STS.filter(s=>t==='seasons'||s!=='Two-faced').map(s=>opt(s,stLab(k,s),X.st)).join('')}</select>`;
-    if(t==='seasons'){h+=`<select id="f_dec" aria-label="Decade">${opt('','All years',X.dec)}${Array.from({length:16},(_,i)=>1870+i*10).reverse().map(d=>opt(String(d),d+'s',X.dec)).join('')}</select>`;
+    if(t==='seasons'){h+=`<select id="f_pos" aria-label="Position">${opt('','All positions',X.pos)}${(H?POSES:['SP','RP']).map(p=>opt(p,p==='RP'?'RP (incl. closers)':p,X.pos)).join('')}</select>`;h+=`<select id="f_dec" aria-label="Decade">${opt('','All years',X.dec)}${Array.from({length:16},(_,i)=>1870+i*10).reverse().map(d=>opt(String(d),d+'s',X.dec)).join('')}</select>`;
       h+=`<select id="f_sort" aria-label="Sort">${[['o','Best overall first'],['y','Newest first'],['up','Plays up most'],['dn','Plays down most'],['gap','Biggest split']].map(([v,l])=>opt(v,l,X.sort)).join('')}</select>`}
     else{h+=`<select id="f_shape" aria-label="Arc">${opt('','All arcs',X.shape)}${SHAPES.map(s=>opt(s,s,X.shape)).join('')}</select>`;
       h+=`<select id="f_sort" aria-label="Sort">${[['o','Best career first'],['peak','Best peak'],['n','Longest'],['gap','Biggest split']].map(([v,l])=>opt(v,l,X.sort)).join('')}</select>`}
@@ -640,10 +781,12 @@ function exBar(){const k=X.kind,H=k==='H',t=X.tab;let h=`<div class="seg" id="ex
     h+=`<div class="seg" id="exv"><button data-v="full" aria-pressed="${X.gview==='full'}">Every type</button><button data-v="seg" aria-pressed="${X.gview==='seg'}">Segments</button></div>`;
     h+=`<select id="f_tier" aria-label="Tier">${opt('','All tiers',X.tier)}${TIERS.slice().reverse().map((x,i)=>opt(String(5-i),x[0],X.tier)).join('')}</select>`}
   $('exf').innerHTML=h}
-$('exf').addEventListener('click',e=>{const g=e.target.closest('#exg button,#exv button');if(g){if(g.dataset.g)X.gsrc=g.dataset.g;else X.gview=g.dataset.v;exBar();exBody();return}const b=e.target.closest('#exk button');if(!b)return;X.kind=b.dataset.k;X.vt='';X.n=100;exBar();exBody()});
-$('exf').addEventListener('change',e=>{const id=e.target.id;if(id==='f_tier')X.tier=e.target.value;else if(id==='f_vt')X.vt=e.target.value;else if(id==='f_st')X.st=e.target.value;else if(id==='f_dec')X.dec=e.target.value;else if(id==='f_shape')X.shape=e.target.value;else if(id==='f_sort')X.sort=e.target.value;else if(id==='f_odd')X.odd=e.target.checked;else return;X.n=100;exBody()});
+$('exf').addEventListener('click',e=>{const g=e.target.closest('#exg button,#exv button');if(g){if(g.dataset.g)X.gsrc=g.dataset.g;else X.gview=g.dataset.v;exBar();exBody();return}const b=e.target.closest('#exk button');if(!b)return;X.kind=b.dataset.k;X.vt='';X.pos='';X.n=100;exBar();exBody()});
+$('exf').addEventListener('change',e=>{const id=e.target.id;if(id==='f_tier')X.tier=e.target.value;else if(id==='f_pos')X.pos=e.target.value;else if(id==='f_vt')X.vt=e.target.value;else if(id==='f_st')X.st=e.target.value;else if(id==='f_dec')X.dec=e.target.value;else if(id==='f_shape')X.shape=e.target.value;else if(id==='f_sort')X.sort=e.target.value;else if(id==='f_odd')X.odd=e.target.checked;else return;X.n=100;exBody()});
 $('exf').addEventListener('input',e=>{if(e.target.id==='f_q'){X.q=e.target.value;X.n=100;exBody()}});
-function exMatch(r,careers){if(X.tier!==''&&tierIx(r.o)!==+X.tier)return false;
+const POSES=['C','1B','2B','3B','SS','LF','CF','RF','DH'];
+function posOK(r,p){if(!p||p==='H*'||p==='P*')return true;if(p==='RP')return r.ps==='RP'||r.ps==='CL';return r.ps===p}
+function exMatch(r,careers,F=X){const X=F;if(X.tier!==''&&X.tier!=null&&tierIx(r.o)!==+X.tier)return false;if(!careers&&!posOK(r,X.pos))return false;
   if(X.vt){if(X.vt.startsWith('c:')){if((r.c||'-')!==X.vt.slice(2))return false}else if(vtKey(r)!==X.vt)return false}
   if(X.st){if(X.st==='q'){if(r.st!=='Reverse'&&r.st!=='Two-faced')return false}else if(X.st.startsWith('b:')){if(!r.st.startsWith(X.st.slice(2)))return false}else if(r.st!==X.st)return false}
   if(!careers&&X.dec&&Math.floor(r.y/10)*10!==+X.dec)return false;if(careers&&X.shape&&r.shape!==X.shape)return false;
@@ -685,6 +828,7 @@ $('exb').addEventListener('click',e=>{const m=e.target.closest('#exmore');if(m){
   if(!y){const S=sideSeasons(id,k);y=S.slice().sort((a,b)=>b.o-a.o)[0].y}
   setTab('card');pick(id,y,k);scrollTo({top:0})});
 new ResizeObserver(()=>{if(cur)value(card())}).observe(document.getElementById('curve'));
+new ResizeObserver(()=>fitScript()).observe(document.getElementById('pt'));if(document.fonts)document.fonts.ready.then(fitScript);
 $('ovr').addEventListener('input',()=>{st.ovr=+$('ovr').value;render()});
 $('mo').addEventListener('input',()=>{st.mo=+$('mo').value;render()});
 let POOL=null;
@@ -694,20 +838,35 @@ function randomAt(target,kind){if(!D)return null;if(!POOL){POOL={H:[],P:[]};for(
     const inp=kind==='H'?hitInput(id,+y):pitInput(id,+y);if(!inp)continue;const o=stockAt(kind,gradeOf(kind,inp),st.mo);const d=Math.abs(o-target);
     if(d<=1)hits.push([id,+y]);if(d<bd){bd=d;best=[id,+y]}}
   return hits.length?hits[Math.floor(Math.random()*hits.length)]:best}
-let genKind='H';
-$('kindSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;genKind=b.dataset.k;for(const x of $('kindSeg').children)x.setAttribute('aria-pressed',x===b)});
 const clampO=v=>Math.max(40,Math.min(105,Math.round(+v||80)));
-function paintGo(){const tt=tierOf(clampO($('ovIn').value)),g=$('genBtn').style;g.setProperty('--tier',tt[3]);g.setProperty('--tierInk',tt[4]);g.setProperty('--tierD',tt[5]);$('genBtn').firstChild.textContent='Generate '+tt[0]}
-paintGo();
-$('ovMinus').addEventListener('click',()=>{$('ovIn').value=clampO(+$('ovIn').value-1);paintGo()});
-$('ovPlus').addEventListener('click',()=>{$('ovIn').value=clampO(+$('ovIn').value+1);paintGo()});
-$('ovIn').addEventListener('input',()=>{if($('ovIn').value.length>=2)paintGo()});
-$('ovIn').addEventListener('change',()=>{$('ovIn').value=clampO($('ovIn').value);paintGo()});
-$('ovIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('genBtn').click()});
+// ---- finder: tier + position + type -> a list, or a random card from it ----
+const FAMS={H:['Power','BABIP','Avoid K','Eye','-'],P:['Stuff','pBABIP','Control','pHR','-']};
+const FF={tier:3,pos:'H*',fam:'',st:''};
+const fKind=()=>FF.pos==='P*'||FF.pos==='SP'||FF.pos==='RP'?'P':'H';
+const famLab=(k,f)=>f==='-'?'Even (no single carry)':CN[k][f][0];
+function fFilter(){return {tier:String(FF.tier),pos:FF.pos,vt:FF.fam?'c:'+FF.fam:'',st:FF.st}}
+function fPool(){return EX?EX.L[fKind()].filter(r=>exMatch(r,false,fFilter())):null}
+function paintFinder(){const k=fKind();
+  $('fTier').innerHTML=TIERS.map((t,i)=>`<button data-t="${i}" aria-pressed="${i===FF.tier}" style="background:${t[3]};color:${t[4]}">${t[0]}</button>`).join('');
+  $('fPos').innerHTML=`<option value="H*"${FF.pos==='H*'?' selected':''}>Any hitter</option>${POSES.map(p=>opt(p,p,FF.pos)).join('')}<option value="P*"${FF.pos==='P*'?' selected':''}>Any pitcher</option>${opt('SP','SP',FF.pos)}${opt('RP','RP',FF.pos)}`;
+  $('fFam').innerHTML=opt('','Any',FF.fam)+FAMS[k].map(f=>opt(f,famLab(k,f),FF.fam)).join('');
+  $('fSt').innerHTML=opt('','Any',FF.st)+[['Even','Even'],['b:Strong','Strong'],['b:Extreme','Extreme'],['Strong vR',stLab(k,'Strong vR')],['Strong vL',stLab(k,'Strong vL')],['Extreme vR',stLab(k,'Extreme vR')],['Extreme vL',stLab(k,'Extreme vL')],['q','Quirky (reverse or two-faced)']].map(([v,l])=>opt(v,l,FF.st)).join('');
+  const t=TIERS[FF.tier],g=$('genBtn').style;g.setProperty('--tier',t[3]);g.setProperty('--tierInk',t[4]);g.setProperty('--tierD',t[5]);$('genBtn').firstChild.textContent='Random '+t[0];
+  fCount()}
+function fCount(){const P=fPool();$('fCount').textContent=P?P.length.toLocaleString():'…';$('genBtn').disabled=$('fList').disabled=!!P&&!P.length}
+$('fTier').addEventListener('click',e=>{const b=e.target.closest('button');if(b){FF.tier=+b.dataset.t;paintFinder()}});
+$('fPos').addEventListener('change',e=>{const was=fKind();FF.pos=e.target.value;if(fKind()!==was){FF.fam='';FF.st=''}paintFinder()});
+$('fFam').addEventListener('change',e=>{FF.fam=e.target.value;fCount()});
+$('fSt').addEventListener('change',e=>{FF.st=e.target.value;fCount()});
+$('fList').addEventListener('click',()=>{const k=fKind();Object.assign(X,{kind:k,tier:String(FF.tier),pos:FF.pos==='H*'||FF.pos==='P*'?'':FF.pos,vt:FF.fam?'c:'+FF.fam:'',st:FF.st,dec:'',shape:'',odd:false,q:'',sort:'o',n:100});setTab('seasons');$('ex').scrollIntoView({behavior:'smooth',block:'start'})});
+paintFinder();
+let fWait=false;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-$('genBtn').addEventListener('click',()=>{if(!D)return;if(X.tab!=='card')setTab('card');const target=clampO($('ovIn').value);$('ovIn').value=target;
-  const pk=randomAt(target,genKind);if(!pk)return;const box=document.querySelector('.cardbox');
-  const go=()=>{RSIG='';pick(pk[0],pk[1],genKind);st.ovr=target;$('ovr').value=target;render();
+$('genBtn').addEventListener('click',()=>{if(!D)return;if(!EX){fWait=true;$('status').textContent='Getting the lists ready…';return}fWait=false;
+  if(X.tab!=='card')setTab('card');const P=fPool();if(!P.length)return;const k=fKind();
+  let r=P[Math.floor(Math.random()*P.length)];if(P.length>1&&cur&&r.id===cur.id&&r.y===cur.y)r=P[(P.indexOf(r)+1)%P.length];
+  const box=document.querySelector('.cardbox');
+  const go=()=>{RSIG='';pick(r.id,r.y,k);
     box.classList.remove('out');void box.offsetWidth;box.classList.add('rev');$('rp').classList.add('rev');$('qp').classList.add('rev');
     setTimeout(()=>{box.classList.remove('rev');$('rp').classList.remove('rev');$('qp').classList.remove('rev')},2200)};
   const bench=document.querySelector('.bench');if(bench.getBoundingClientRect().top>innerHeight*.6)bench.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});

@@ -20,7 +20,9 @@ const knots=[];for(let o=45;o<=100;o+=5)knots.push(o);const med=a=>{a.sort((x,y)
 const refT={H:{o:knots},P:{o:knots}};const acc={H:{},P:{}};
 for(const s of S){if(s.fill>0)continue;const ov=C.profOvr(C.levelOf(M,s.grp,s.y,s.raw));const kn=Math.max(45,Math.min(100,Math.round(ov/5)*5));
   const c=s.side==='H'?C.hitCard(M,s.i,ov,C.CLASS_MO,M.stock):C.pitCard(M,s.i,ov,C.CLASS_MO,M.stock);
-  for(const k of s.side==='H'?[...C.HSKILL,'Speed']:[...C.PSKILL,'Stamina'])((acc[s.side][k]??={})[kn]??=[]).push(c[k])}
+  for(const k of s.side==='H'?[...C.HSKILL,'Speed']:[...C.PSKILL,'Stamina'])((acc[s.side][k]??={})[kn]??=[]).push(c[k]);
+  // typical glove at each position: primary-position cards only
+  const pp=s.side==='H'?['C','1B','2B','3B','SS','LF','CF','RF'][+s.i.pos-2]:null;if(pp&&c['Pos Rating '+pp]>0)((acc.H['def:'+pp]??={})[kn]??=[]).push(c['Pos Rating '+pp])}
 for(const side of ['H','P'])for(const k in acc[side]){const v=knots.map(o=>med(acc[side][k][o]||[]));
   for(let j=0;j<v.length;j++)if(v[j]==null)v[j]=v.slice(j).find(x=>x!=null)??v.slice(0,j).reverse().find(x=>x!=null);refT[side][k]=v}
 M.ref=refT;

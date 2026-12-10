@@ -4,7 +4,7 @@ Turn any MLB season from 1871 to 2025 into a Perfect Team style card.
 
 **Live:** https://donutdunc.github.io/pt-card-lab/
 
-- Pick Hitter or Pitcher, type an overall (40 to 105) and press **Generate** to pull a random real season that would card at that level.
+- Pick a tier, a position, how the card wins (power, average, contact, on-base…) and its split type, then press **List** for every matching season or **Random** to pull one.
 - Or find a specific player and year.
 - Slide the overall and the release month to see how the ratings move, including the steep climb into Perfect (100+) and month-by-month power creep.
 - Every pull has its own link (`#playerid-year-H|P-overall-month`); use **Copy link** to share one.
