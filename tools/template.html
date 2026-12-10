@@ -109,15 +109,15 @@ button,select,input{font:inherit;color:inherit}
 .exf input[type=search]{width:11em}
 .exf .ck{display:inline-flex;gap:6px;align-items:center;font-size:14px;min-height:36px;cursor:pointer}
 .exn{margin:10px 0 2px}
-.xh,.xr{display:grid;grid-template-columns:46px minmax(0,1.5fr) minmax(0,1.2fr) minmax(0,1.1fr) 7.5em;gap:2px 12px;align-items:center;width:100%;text-align:left}
+.xh,.xr{display:grid;grid-template-columns:46px minmax(0,1.4fr) minmax(0,1.6fr) 6em;gap:2px 12px;align-items:center;width:100%;text-align:left}
 .xh{font-size:12px;color:var(--mut);font-weight:600;padding:8px 8px 4px}.xh span:last-child{text-align:right}
 .xr{border:0;border-top:1px solid var(--line);background:none;padding:7px 8px;cursor:pointer;font-size:14px;font-variant-numeric:tabular-nums}
 .xr:hover{background:var(--panel)}
 .xo{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:800;font-size:18px;text-align:center;border-radius:6px;line-height:1.35}
-.xn b{font-weight:600}.xn span,.xs em,.xv em{color:var(--mut);font-style:normal}
+.xn b{font-weight:600}.shs{font-style:normal;color:var(--ink);font-weight:600}.xv .odd{margin-left:6px}.xn span,.xs em,.xv em{color:var(--mut);font-style:normal}
 .xu{text-align:right;font-weight:600;white-space:nowrap}
 .odd{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;border:1px solid var(--mut);color:var(--mut);border-radius:4px;padding:0 4px;margin-left:6px;vertical-align:1px}
-@media(max-width:700px){.xh{display:none}.xr{grid-template-columns:46px minmax(0,1fr) auto;gap:0 10px}.xr .xo{grid-row:1/4;align-self:start;margin-top:2px}.xr .xn{grid-column:2}.xr .xu{grid-column:3;grid-row:1}.xr .xv,.xr .xs{grid-column:2/4;font-size:12.5px;color:var(--mut)}}
+@media(max-width:700px){.xh{display:none}.xr{grid-template-columns:46px minmax(0,1fr) auto;gap:0 10px}.xr .xo{grid-row:1/4;align-self:start;margin-top:2px}.xr .xn{grid-column:2}.xr .xu{grid-column:3;grid-row:1}.xr .xv{grid-column:2/4;font-size:13.5px;color:var(--ink);font-variant-numeric:tabular-nums}.xr .xu{font-weight:700;font-size:14px}}
 .tg{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;width:100%;margin-top:10px}
 .tg th{font-size:12px;color:var(--mut);font-weight:600;padding:6px 8px;text-align:right;white-space:nowrap}
 .tg th:first-child,.tg td:first-child{text-align:left;white-space:nowrap;position:sticky;left:0;background:var(--bg);padding:6px 10px 6px 0}
@@ -695,7 +695,7 @@ function buildAll(){const kh=Object.keys(D.bat),kp=Object.keys(D.pit),acc=new Ma
     while(a<kh.length&&performance.now()-t<14)add(kh[a++],'H');
     while(a>=kh.length&&b<kp.length&&performance.now()-t<14)add(kp[b++],'P');
     if(b<kp.length){setTimeout(step,0);return}
-    const rank={H:[],P:[]};for(const e of acc.values()){e.H.sort((x,y)=>x.y-y.y);e.P.sort((x,y)=>x.y-y.y);const h=careerOf(e.H),p=careerOf(e.P);const side=p&&(!h||p.full>h.full)?'P':'H';rank[side].push((side==='P'?p:h).o)}
+    const rank={H:[],P:[]};for(const e of acc.values()){e.H.sort((x,y)=>x.y-y.y);e.P.sort((x,y)=>x.y-y.y);const h=careerOf(e.H,M,'H'),p=careerOf(e.P,M,'P');const side=p&&(!h||p.full>h.full)?'P':'H';rank[side].push((side==='P'?p:h).o)}
     rank.H.sort((x,y)=>y-x);rank.P.sort((x,y)=>y-x);ALL={rank,full};if(cur)renderClass();buildLists(acc)};
   step()}
 const above=(arr,v)=>{let lo=0,hi=arr.length;while(lo<hi){const m=(lo+hi)>>1;if(arr[m]>v)lo=m+1;else hi=m}return lo}; // arr sorted high to low
@@ -718,7 +718,7 @@ function renderClass(){if(!cur||!NM)return;const kind=cur.kind,H=kind==='H',S=cu
   $('clsS').innerHTML=`<div class="cph"><h2>How it plays</h2><span class="cyr">${s.y}</span></div><div class="cells">${cells.join('')}</div>
    <div class="ptag">${tagText(kind,tg)}<small>card ratings vs a typical ${pov} · points of wOBA</small></div>${divBars(kind,p,{pos:glove(s)})}`;
   // career
-  const k=careerOf(S),arc=arcOf(S),y0=S[0].y,y1=S[S.length-1].y,by={};for(const x of S)by[x.y]=x;const yrs=[];for(let y=y0;y<=y1;y++)yrs.push(y);
+  const k=careerOf(S,M,kind),arc=arcOf(S),y0=S[0].y,y1=S[S.length-1].y,by={};for(const x of S)by[x.y]=x;const yrs=[];for(let y=y0;y<=y1;y++)yrs.push(y);
   const skills=H?HSKILL:PSKILL;
   const best=S.slice().sort((a,b)=>b.o-a.o).slice(0,7),PB=best.map(x=>profOf(kind,x)),av=f=>PB.reduce((t,x)=>t+f(x),0)/PB.length;
   const sk2=H&&PB.filter(x=>x.glove).length*2>=PB.length?[...skills,'Glove']:skills,at=(x,k,f)=>{const j=x.skills.indexOf(k);return j<0?0:f(x,j)},GB=PB.filter(x=>x.glove);
@@ -726,11 +726,11 @@ function renderClass(){if(!cur||!NM)return;const kind=cur.kind,H=kind==='H',S=cu
     spd:H?{v:av(x=>x.spd.v),t:av(x=>x.spd.t),d:av(x=>x.spd.d)}:null,sta:H?null:{v:av(x=>x.sta.v),t:av(x=>x.sta.t)}},ptg=profileTag(pk);
   let cdef=null;if(H){const G=best.map(x=>glove(x)).filter(Boolean);if(G.length){const cnt={};for(const g of G)cnt[g.pos]=(cnt[g.pos]||0)+1;const pos=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];cdef=G.find(g=>g.pos===pos)}}
   const rk=ALL?`<b>${ord(above(ALL.rank[kind],k.o)+1)}</b> of ${ALL.rank[kind].length.toLocaleString()} ${H?'hitter':'pitcher'} careers`:'ranking…';
-  const oth=H?'P':'H',OS=sideSeasons(cur.id,oth),ok=OS.length?careerOf(OS):null;
-  const alt=ok&&ok.full>=1?`<button class="alt" id="altSide">${oth==='P'?'Pitching':'Hitting'} career: ${TIERS[tierIx(ok.o)][0]} ${Math.round(ok.o)} →</button>`:'';
+  const oth=H?'P':'H',OS=sideSeasons(cur.id,oth),ok=OS.length?careerOf(OS,M,oth):null;
+  const alt=ok&&ok.full>=1?`<button class="alt" id="altSide">${oth==='P'?'Pitching':'Hitting'} career: ${TIERS[tierIx(ok.o)][0]} ${clampO(ok.o)} →</button>`:'';
   const tn=i=>TIERS[i][0];
-  $('clsC').innerHTML=`<div class="cph">${badge(k.o)}<h2>Career${H?'':' on the mound'}</h2><span class="ov">${Math.round(k.o)}</span></div>
-   <div class="cells">${[['Seasons',S.length,`${y0}–${String(y1).slice(2)}`],['Peak',Math.round(k.peak),'best 7'],['Body',Math.round(k.body),'best 15'],['Rank',ALL?`${(above(ALL.rank[kind],k.o)+1).toLocaleString()} / ${ALL.rank[kind].length.toLocaleString()}`:'…',H?'hitter careers':'pitcher careers']].map(([a,b,c])=>`<div><span>${a}</span><b>${b}</b><em>${c}</em></div>`).join('')}</div>
+  $('clsC').innerHTML=`<div class="cph">${badge(k.o)}<h2>Career${H?'':' on the mound'}</h2><span class="ov">${clampO(k.o)}</span></div>
+   <div class="cells">${[['Seasons',S.length,`${y0}–${String(y1).slice(2)}`],['Peak',Math.round(k.peak),'best 7 average'],['Longevity',`+${k.bonus.toFixed(1)}`,`${Math.max(0,S.length-7)} more seasons`],['Rank',ALL?`${(above(ALL.rank[kind],k.o)+1).toLocaleString()} / ${ALL.rank[kind].length.toLocaleString()}`:'…',H?'hitter careers':'pitcher careers']].map(([a,b,c])=>`<div><span>${a}</span><b>${b}</b><em>${c}</em></div>`).join('')}</div>
    ${arcChart(S,cur.y)}
    <div class="cstr"><span class="cl2">Best ${best.length} season${best.length>1?'s':''} vs typical</span>${pk.skills.map((k,j)=>({l:SKL[k],d:pk.d[j]})).concat(H&&pk.spd?[{l:'Speed',d:pk.spd.d}]:[]).filter(x=>Math.round(x.d*1000)!==0).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).map(x=>`<span class="ch ${x.d>0?'post':'negt'}">${x.l} ${pts(x.d)}</span>`).join('')}<span class="ch net ${pk.total>=0?'post':'negt'}">Net ${pts(pk.total)}</span>${cdef?`<span class="ch">${cdef.pos} spot ${cdef.d>0?'+':'−'}${Math.abs(Math.round(cdef.d*10)/10)} ovr</span>`:''}</div>${alt}`;
   const al=$('altSide');if(al)al.onclick=()=>{const b=OS.slice().sort((a,b)=>b.o-a.o)[0];pick(cur.id,b.y,oth)}}
@@ -752,29 +752,62 @@ const SHAPES=['Rise and fall','Long prime','Early peak','Late bloomer','Second a
 const vtKey=r=>(r.c||'-')+'|'+(r.d||'-');
 const vtLab=(kind,c,d)=>(c?CN[kind][c][0]:'Even')+(d?' · '+CN[kind][d][1]:(c?' · no hole':''));
 const stLab=(kind,t)=>t.replace(' vR',kind==='H'?' vs RHP':' vs RHB').replace(' vL',kind==='H'?' vs LHP':' vs LHB');
-const X={pos:'',gsrc:'seasons',gview:'full',tab:'card',kind:'H',tier:'',vt:'',st:'',dec:'',shape:'',odd:false,q:'',sort:'o',n:100};
+const X={pos:'',gsrc:'seasons',gview:'full',tab:'card',kind:'H',tier:'',vt:'',st:'',dec:'',shape:'',odd:false,short:false,q:'',sort:'o',n:100};
 let EX=null,EXP=0;
+// one list row: who the season is (value type + split, in words) and its real season line
+function rowRec(id,kind,s,i,pr,sp,pp){const tg=profileTag(pr),T=PROF_T[kind];
+  return {id,y:s.y,o:s.o,nm:pp[0],ps:kind==='H'?POSN[i.pos]:i.role,c:tg.carry,d:tg.drag,st:sp?sp.t:'No split data',gap:sp?sp.gap:null,
+    lop:Math.max(...pr.d)>=4*T&&Math.min(...pr.d)<=-4*T,line:seasonLine(kind,i.c,D.er?.[id+'|'+s.y]),war:warOf(kind,id,s.y),sh:s.fill>0,amt:kind==='H'?paOf(i.c):i.c.IPouts/3}}
+const paOf=c=>c.AB+c.BB+c.HBP+c.SF+c.SH;
+const r3=x=>x.toFixed(3).replace(/^0/,'');
+const warOf=(kind,id,y)=>(kind==='H'?D.wb:D.wp)?.[id+'|'+y]??null;
+const warTxt=w=>w==null?'— WAR':`${w<0?'−':''}${Math.abs(w).toFixed(1)} WAR`;
+// career line: counts summed over every season of that side
+function careerLine(kind,id){const p=IDM.get(id),src=kind==='H'?D.bat:D.pit,C=kind==='H'?D.BC:D.PC,t={};let er=0,erOK=true,w=0,wOK=false;
+  for(const y of p.yrs){const k=id+'|'+y,r=src[k];if(!r)continue;r[0].forEach((v,j)=>t[C[j]]=(t[C[j]]||0)+v);
+    if(kind==='P'){if(D.er?.[k]!=null)er+=D.er[k];else erOK=false}const x=warOf(kind,id,y);if(x!=null){w+=x;wOK=true}}
+  return {line:seasonLine(kind,t,erOK?er:null),war:wOK?Math.round(w*10)/10:null}}
+function seasonLine(kind,c,er){if(kind==='H'){const pa=paOf(c),tb=c.H+c['2B']+2*c['3B']+3*c.HR;if(!c.AB)return '';
+    return `${r3(c.H/c.AB)}/${r3((c.H+c.BB+c.HBP)/Math.max(1,c.AB+c.BB+c.HBP+c.SF))}/${r3(tb/c.AB)}`}
+  const ip=c.IPouts/3;if(!ip)return '';return `${er!=null?(er*9/ip).toFixed(2)+' ERA':((c.H+c.BB)/ip).toFixed(2)+' WHIP'} · ${Math.round(ip).toLocaleString()} IP · ${c.SO.toLocaleString()} K`}
+// the split type as a plain phrase: who the card is better against
+function splitWords(kind,st){const H=kind==='H';
+  if(st==='Even')return 'no split';if(st==='Reverse')return 'reverse split';if(st==='Two-faced')return 'a hole vs one hand';if(st==='No split data')return '';
+  const side=st.endsWith('vR')?'righties':'lefties';return st.startsWith('Extreme')?(H?'crushes ':'owns ')+side:'better vs '+side}
+function whoLine(kind,r){const v=tagText(kind,{carry:r.c,drag:r.d,ups:0}).replace(/^Even /,'Well-rounded '),s=splitWords(kind,r.st);return v+(s?' · '+s:'')}
+function buildShort(){const acc=EX.acc,ids=[...acc.keys()],LS={H:[],P:[]};let n=0;
+  const step=()=>{const t=performance.now();
+    while(n<ids.length&&performance.now()-t<14){const id=ids[n++],e=acc.get(id),pp=D.people[id];if(!pp)continue;
+      for(const kind of ['H','P'])for(const s of e[kind]){if(!(s.fill>0))continue;const i=kind==='H'?hitInput(id,s.y):pitInput(id,s.y);if(!i)continue;
+        if(kind==='H'?paOf(i.c)<SHORT_MIN.H:i.c.IPouts/3<SHORT_MIN.P)continue;
+        const ov=profOvr(s.o),card=kind==='H'?hitCard(M,i,ov,CLASS_MO,'7'):pitCard(M,i,ov,CLASS_MO,'7'),pr=kind==='H'?hitProfile(M,card,ov):pitProfile(M,card,ov);
+        const sp=i.sR&&i.sL?splitType(M,kind,kind==='H'?pp[1]:pp[2],card,ov):null,r=rowRec(id,kind,s,i,pr,sp,pp);
+        r.f=(r.st==='Reverse'||r.st==='Two-faced'?1:0)+(EX.rare[kind].has(vtKey(r))?1:0)+(r.lop?1:0);LS[kind].push(r)}}
+    if(n<ids.length){$('exst').textContent=`Adding short seasons… ${Math.round(n/ids.length*100)}%`;setTimeout(step,0);return}
+    EX.LS=LS;$('exst').textContent='';if(X.tab==='seasons')exBody()};
+  step()}
+const SHORT_MIN={H:50,P:20};
 function buildLists(acc){const ids=[...acc.keys()],L={H:[],P:[]},CR={H:[],P:[]};let n=0;
   const step=()=>{const t=performance.now();
     while(n<ids.length&&performance.now()-t<14){const id=ids[n++],e=acc.get(id),pp=D.people[id];if(!pp)continue;
-      const h=careerOf(e.H),p=careerOf(e.P),prim=p&&(!h||p.full>h.full)?'P':'H';
+      const h=careerOf(e.H,M,'H'),p=careerOf(e.P,M,'P'),prim=p&&(!h||p.full>h.full)?'P':'H';
       for(const kind of ['H','P']){const S=e[kind];if(!S.length)continue;const hand=kind==='H'?pp[1]:pp[2],isP=kind===prim;
         const best=new Set(S.slice().sort((a,b)=>b.o-a.o).slice(0,7).map(x=>x.y)),bd=[],bg=[];
         for(const s of S){if(s.fill>0&&!(isP&&best.has(s.y)))continue;
           const i=kind==='H'?hitInput(id,s.y):pitInput(id,s.y),ov=profOvr(s.o),card=kind==='H'?hitCard(M,i,ov,CLASS_MO,'7'):pitCard(M,i,ov,CLASS_MO,'7'),pr=kind==='H'?hitProfile(M,card,ov):pitProfile(M,card,ov);
           const sp=i.sR&&i.sL?splitType(M,kind,hand,card,ov):null;
           if(isP&&best.has(s.y)){bd.push(pr.d);if(sp)bg.push(sp.gap)}
-          if(s.fill===0){const tg=profileTag(pr),T=PROF_T[kind];L[kind].push({id,y:s.y,o:s.o,nm:pp[0],ps:kind==='H'?POSN[i.pos]:i.role,c:tg.carry,d:tg.drag,st:sp?sp.t:'No split data',gap:sp?sp.gap:null,up:pr.total,lop:Math.max(...pr.d)>=4*T&&Math.min(...pr.d)<=-4*T})}}
+          if(s.fill===0)L[kind].push(rowRec(id,kind,s,i,pr,sp,pp))}
         if(isP){const k=kind==='H'?h:p,sk=kind==='H'?HSKILL:PSKILL,tg=bd.length?profileTag({skills:sk,d:sk.map((_,j)=>bd.reduce((a,x)=>a+x[j],0)/bd.length)}):{carry:null,drag:null};
           const g=bg.length>=3?bg.reduce((a,b)=>a+b,0)/bg.length:null;
-          CR[kind].push({id,nm:pp[0],o:k.o,peak:k.peak,body:k.body,n:S.length,y0:S[0].y,y1:S[S.length-1].y,shape:arcOf(S).shape,c:tg.carry,d:tg.drag,st:g==null?'No split data':splitClass(kind,hand,g,false),gap:g})}}}
+          CR[kind].push({id,nm:pp[0],o:k.o,peak:k.peak,bonus:k.bonus,n:S.length,y0:S[0].y,y1:S[S.length-1].y,shape:arcOf(S).shape,c:tg.carry,d:tg.drag,st:g==null?'No split data':splitClass(kind,hand,g,false),gap:g})}}}
     EXP=n/ids.length;
     if(n<ids.length){if(X.tab!=='card')$('exst').textContent=`Building the lists… ${Math.round(EXP*100)}%`;setTimeout(step,0);return}
     const rare={H:new Set(),P:new Set()},cnt={H:{},P:{}};
     for(const kind of ['H','P']){for(const r of L[kind])cnt[kind][vtKey(r)]=(cnt[kind][vtKey(r)]||0)+1;for(const k in cnt[kind])if(cnt[kind][k]/L[kind].length<.01)rare[kind].add(k);
       for(const r of L[kind]){r.f=(r.st==='Reverse'||r.st==='Two-faced'?1:0)+(rare[kind].has(vtKey(r))?1:0)+(r.lop?1:0)}
       for(const r of CR[kind])r.f=(r.st==='Reverse'?1:0)+(rare[kind].has(vtKey(r))?1:0)}
-    EX={L,CR,cnt,rare};$('exst').textContent='';fCount();if(fWait){$('status').textContent='';$('genBtn').click()}if(X.tab!=='card')exBar(),exBody()};
+    EX={L,CR,cnt,rare,acc};$('exst').textContent='';fCount();if(fWait){$('status').textContent='';$('genBtn').click()}if(X.tab!=='card')exBar(),exBody()};
   step()}
 function setTab(t){X.tab=t;X.n=100;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t===t);const card=t==='card';
   document.querySelector('.ctlband').hidden=!card;document.querySelector('main').hidden=!card;$('ex').hidden=card;
@@ -787,15 +820,16 @@ function exBar(){const k=X.kind,H=k==='H',t=X.tab;let h=`<div class="seg" id="ex
     h+=`<select id="f_vt" aria-label="Value type">${opt('','All value types',X.vt)}<optgroup label="Carried by">${Object.entries(fam).sort((a,b)=>b[1]-a[1]).map(([c,v])=>opt('c:'+c,(c==='-'?'Nothing (even)':CN[k][c][0])+` · ${(v/n*100).toFixed(0)}%`,X.vt)).join('')}</optgroup><optgroup label="Exact type">${types.map(([key,c])=>{const [a,b]=key.split('|');return opt(key,vtLab(k,a==='-'?null:a,b==='-'?null:b)+` · ${(c/n*100).toFixed(1)}%`,X.vt)}).join('')}</optgroup></select>`;
     h+=`<select id="f_st" aria-label="Split type">${opt('','All split types',X.st)}${opt('q','Quirky (reverse or two-faced)',X.st)}${opt('b:Strong','Strong (either hand)',X.st)}${opt('b:Extreme','Extreme (either hand)',X.st)}${STS.filter(s=>t==='seasons'||s!=='Two-faced').map(s=>opt(s,stLab(k,s),X.st)).join('')}</select>`;
     if(t==='seasons'){h+=`<select id="f_pos" aria-label="Position">${opt('','All positions',X.pos)}${(H?POSES:['SP','RP']).map(p=>opt(p,p==='RP'?'RP (incl. closers)':p,X.pos)).join('')}</select>`;h+=`<select id="f_dec" aria-label="Decade">${opt('','All years',X.dec)}${Array.from({length:16},(_,i)=>1870+i*10).reverse().map(d=>opt(String(d),d+'s',X.dec)).join('')}</select>`;
-      h+=`<select id="f_sort" aria-label="Sort">${[['o','Best overall first'],['y','Newest first'],['up','Plays up most'],['dn','Plays down most'],['gap','Biggest split']].map(([v,l])=>opt(v,l,X.sort)).join('')}</select>`}
-    else{h+=`<select id="f_sort" aria-label="Sort">${[['o','Best career first'],['peak','Best peak'],['n','Longest'],['gap','Biggest split']].map(([v,l])=>opt(v,l,X.sort)).join('')}</select>`}
+      h+=`<select id="f_sort" aria-label="Sort">${[['o','Best overall first'],['war','Most WAR'],['y','Newest first'],['gap','Biggest split']].map(([v,l])=>opt(v,l,X.sort)).join('')}</select>`}
+    else{h+=`<select id="f_sort" aria-label="Sort">${[['o','Best career first'],['war','Most WAR'],['peak','Best peak'],['n','Longest'],['gap','Biggest split']].map(([v,l])=>opt(v,l,X.sort)).join('')}</select>`}
+    if(t==='seasons')h+=`<label class="ck"><input type="checkbox" id="f_short"${X.short?' checked':''}> Short seasons too</label>`;
     h+=`<label class="ck"><input type="checkbox" id="f_odd"${X.odd?' checked':''}> Oddballs only</label><input type="search" id="f_q" placeholder="Name" value="${esc(X.q)}" aria-label="Name">`}
   if(EX&&t==='types'){h+=`<div class="seg" id="exg"><button data-g="seasons" aria-pressed="${X.gsrc==='seasons'}">Seasons</button><button data-g="careers" aria-pressed="${X.gsrc==='careers'}">Careers</button></div>`;
     h+=`<div class="seg" id="exv"><button data-v="full" aria-pressed="${X.gview==='full'}">Every type</button><button data-v="seg" aria-pressed="${X.gview==='seg'}">Segments</button></div>`;
     h+=`<select id="f_tier" aria-label="Tier">${opt('','All tiers',X.tier)}${TIERS.slice().reverse().map((x,i)=>opt(String(5-i),x[0],X.tier)).join('')}</select>`}
   $('exf').innerHTML=h}
 $('exf').addEventListener('click',e=>{const g=e.target.closest('#exg button,#exv button');if(g){if(g.dataset.g)X.gsrc=g.dataset.g;else X.gview=g.dataset.v;exBar();exBody();return}const b=e.target.closest('#exk button');if(!b)return;X.kind=b.dataset.k;X.vt='';X.pos='';X.n=100;exBar();exBody()});
-$('exf').addEventListener('change',e=>{const id=e.target.id;if(id==='f_tier')X.tier=e.target.value;else if(id==='f_pos')X.pos=e.target.value;else if(id==='f_vt')X.vt=e.target.value;else if(id==='f_st')X.st=e.target.value;else if(id==='f_dec')X.dec=e.target.value;else if(id==='f_shape')X.shape=e.target.value;else if(id==='f_sort')X.sort=e.target.value;else if(id==='f_odd')X.odd=e.target.checked;else return;X.n=100;exBody()});
+$('exf').addEventListener('change',e=>{const id=e.target.id;if(id==='f_tier')X.tier=e.target.value;else if(id==='f_pos')X.pos=e.target.value;else if(id==='f_vt')X.vt=e.target.value;else if(id==='f_st')X.st=e.target.value;else if(id==='f_dec')X.dec=e.target.value;else if(id==='f_shape')X.shape=e.target.value;else if(id==='f_sort')X.sort=e.target.value;else if(id==='f_odd')X.odd=e.target.checked;else if(id==='f_short'){X.short=e.target.checked;if(X.short&&!EX.LS&&!EX.lsBusy){EX.lsBusy=1;buildShort()}}else return;X.n=100;exBody()});
 $('exf').addEventListener('input',e=>{if(e.target.id==='f_q'){X.q=e.target.value;X.n=100;exBody()}});
 const POSES=['C','1B','2B','3B','SS','LF','CF','RF','DH'];
 function posOK(r,p){if(!p||p==='H*'||p==='P*')return true;if(p==='RP')return r.ps==='RP'||r.ps==='CL';return r.ps===p}
@@ -808,16 +842,17 @@ const gapTxt=(k,r)=>r.gap==null?'':` <em>${pts(r.gap)}</em>`;
 function exBody(){const box=$('exb');if(!EX){box.innerHTML='<p class="mut">Grading every season and career. This takes a few seconds the first time.</p>';return}
   const k=X.kind,H=k==='H';
   if(X.tab==='types'){typeGrid(box);return}
-  const careers=X.tab==='careers',src=careers?EX.CR[k]:EX.L[k],rows=src.filter(r=>exMatch(r,careers));
-  const key={o:r=>-r.o,y:r=>-r.y*1000-r.o,up:r=>-r.up,dn:r=>r.up,gap:r=>-(r.gap==null?-1:Math.abs(r.gap)),peak:r=>-r.peak,n:r=>-r.n*1000-r.o}[careers&&['y','up','dn'].includes(X.sort)||!careers&&['peak','n'].includes(X.sort)?'o':X.sort];
+  const careers=X.tab==='careers',src=careers?EX.CR[k]:(X.short&&EX.LS?EX.L[k].concat(EX.LS[k]):EX.L[k]),rows=src.filter(r=>exMatch(r,careers));
+  if(careers&&X.sort==='war')for(const r of rows)r.cl??=careerLine(k,r.id);
+  const key={o:r=>-r.o,war:r=>-((careers?r.cl.war:r.war)??-99),y:r=>-r.y*1000-r.o,gap:r=>-(r.gap==null?-1:Math.abs(r.gap)),peak:r=>-r.peak,n:r=>-r.n*1000-r.o}[careers&&X.sort==='y'||!careers&&['peak','n'].includes(X.sort)?'o':X.sort];
   rows.sort((a,b)=>key(a)-key(b));const show=rows.slice(0,X.n);
-  const head=careers?`<div class="xh"><span>Career</span><span>Player</span><span>Value type (best 7 seasons)</span><span>Split type</span><span>Seasons</span></div>`:`<div class="xh"><span>Overall</span><span>Season</span><span>Value type</span><span>Split type</span><span>For its overall</span></div>`;
-  const row=r=>{const t=TIERS[tierIx(r.o)],odd=r.f?`<span class="odd" title="Oddball">ODD${r.f>1?' ×'+r.f:''}</span>`:'';
-    return `<button class="xr" data-id="${esc(r.id)}"${careers?'':` data-y="${r.y}"`}><span class="xo" style="background:${t[3]};color:${t[4]}">${careers?Math.round(r.o):clampO(r.o)}</span>
-     <span class="xn"><b>${esc(r.nm)}</b> <span>${careers?`${r.y0}–${r.y1} · peak ${Math.round(r.peak)} · body ${Math.round(r.body)}`:`${r.y} · ${r.ps}`}</span>${odd}</span>
-     <span class="xv">${vtLab(k,r.c,r.d)}</span><span class="xs">${stLab(k,r.st)}${gapTxt(k,r)}</span>
-     <span class="xu ${careers?'':r.up>.0005?'up':r.up<-.0005?'dn':'eq'}">${careers?`${r.n} · ${r.y0}–${String(r.y1).slice(2)}`:(Math.abs(r.up)<.0005?'level':(r.up>0?'plays up ':'plays down ')+pts(r.up))}</span></button>`};
-  box.innerHTML=`<p class="small mut exn"><b style="color:var(--ink)">${rows.length.toLocaleString()}</b> of ${src.length.toLocaleString()} ${careers?(H?'hitter':'pitcher')+' careers':'full '+(H?'hitter':'pitcher')+' seasons'}${careers?'':' · short seasons are left out of the list'}</p>${head}${show.map(row).join('')}${rows.length>X.n?`<button class="alt" id="exmore">Show 100 more</button>`:''}`}
+  const head=careers?`<div class="xh"><span>Career</span><span>Player</span><span>${H?'Career AVG/OBP/SLG':'Career'}</span><span>WAR</span></div>`:`<div class="xh"><span>Overall</span><span>Season</span><span>${H?'AVG/OBP/SLG':'Season'}</span><span>WAR</span></div>`;
+  const row=r=>{const cl=careers?(r.cl??=careerLine(k,r.id)):null,t=TIERS[tierIx(r.o)],odd=r.f?`<span class="odd" title="Oddball">ODD${r.f>1?' ×'+r.f:''}</span>`:'';
+    return `<button class="xr" data-id="${esc(r.id)}"${careers?'':` data-y="${r.y}"`}><span class="xo" style="background:${t[3]};color:${t[4]}">${clampO(r.o)}</span>
+     <span class="xn"><b>${esc(r.nm)}</b> <span>${careers?`${r.y0}–${r.y1}`:`${r.y} · ${r.ps}`}${r.sh?` · <i class="shs">short${H?', '+Math.round(r.amt)+' PA':''}</i>`:''}</span>${odd}</span>
+     <span class="xv">${cl?cl.line:r.line}</span>
+     <span class="xu">${warTxt(cl?cl.war:r.war)}</span></button>`};
+  box.innerHTML=`<p class="small mut exn"><b style="color:var(--ink)">${rows.length.toLocaleString()}</b> of ${src.length.toLocaleString()} ${careers?(H?'hitter':'pitcher')+' careers':(X.short?'':'full ')+(H?'hitter':'pitcher')+' seasons'}${careers?'':X.short?(EX.LS?` · short seasons with ${H?SHORT_MIN.H+'+ PA':SHORT_MIN.P+'+ IP'} included`:' · adding short seasons…'):''}</p>${head}${show.map(row).join('')}${rows.length>X.n?`<button class="alt" id="exmore">Show 100 more</button>`:''}`}
 const BANDS=['Even','Strong','Extreme','Quirky','No split data'];
 const bandOf=st=>st==='Reverse'||st==='Two-faced'?'Quirky':st.startsWith('Strong')?'Strong':st.startsWith('Extreme')?'Extreme':st;
 function typeGrid(box){const k=X.kind,H=k==='H',car=X.gsrc==='careers',seg=X.gview==='seg',all=car?EX.CR[k]:EX.L[k];

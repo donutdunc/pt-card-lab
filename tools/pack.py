@@ -45,13 +45,18 @@ def side(tab, cn, sn, has_pos):
     o['Lr'] = cols([[t[k] - a - b for k, a, b in zip(sk, r[1], r[2])] for r, t, f in zip(rows, tot, o['s']) if f == 3], len(sn))
     if has_pos:
         o['pos'] = cols([r[3] for r in rows], len(FP))
+    # Baseball-Reference WAR (tenths) and earned runs, aligned to the rows; null where not covered
+    w = D.get('wb' if has_pos else 'wp', {})
+    o['war'] = [round(w[k] * 10) if k in w else None for k in keys]
+    if not has_pos:
+        o['er'] = [D.get('er', {}).get(k) for k in keys]
     return o
 
 
 people = [D['people'].get(p) for p in ids]
 P = {
     'v': 2,
-    'meta': {k: D[k] for k in ('BC', 'SC', 'FP', 'PC', 'PSC', 'pitches', 'fldNote') if k in D},
+    'meta': {k: D[k] for k in ('BC', 'SC', 'FP', 'PC', 'PSC', 'pitches', 'fldNote', 'warNote') if k in D},
     'lgb': D['lgb'], 'lgp': D['lgp'], 'ids': ids, 'teams': teams,
     'people': {
         'has': [1 if q else 0 for q in people],

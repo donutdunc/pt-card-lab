@@ -16,7 +16,7 @@ Each season's rates (K, BB, HR, BABIP, extra-base hits) are compared with that y
 ## Season and career class
 
 - **Season tier.** Every season gets a stock overall, so it lands in Iron, Bronze, Silver, Gold, Diamond or Perfect. Two steps sit on top of the raw fit: a short season is filled out to a full workload with bench-level play, and the result is levelled against full seasons of the same role (hitter, starter, reliever) within five years either side. About 1 full season in 100 is Perfect, 3 or 4 Diamond and 12 Gold in every era.
-- **Career tier.** Career overall = halfway between the best 7 seasons (peak) and the best 15 (body of work); a missing year counts as 40.
+- **Career tier.** Career strength = the average of the best 7 seasons (a missing year counts as 40) plus a longevity bonus: each further season adds 1.5 points for every 40 points it grades above 60 (a 100 season adds 1.5, an 80 adds 0.75). The career overall puts that strength on the season scale: a career at the same percentile among real careers (5+ full seasons) as a season among full seasons gets that season's overall, so career tiers are as rare as season tiers (`node tools/level.js` builds the curve).
 - **Profile.** Each skill's worth in points of wOBA against the typical card at the same overall. The biggest plus is the carry, the biggest minus the drag ("Power bat, strikeouts"). Perfect seasons are profiled on their 99 card.
 - **Arc.** The year-by-year path through the tiers, named by shape: Rise and fall, Long prime, Early peak, Late bloomer, Second act, Level line, Brief stay.
 
@@ -42,3 +42,15 @@ To change the page, edit `tools/template.html` (or `tools/core.js` / `tools/mode
 Season statistics: Lahman Baseball Database / Chadwick Baseball Databank, licensed CC BY-SA 3.0.
 
 Split statistics: The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at www.retrosheet.org.
+
+## WAR
+
+The Seasons and Careers lists show Baseball-Reference WAR (bWAR) from its public WAR files, with stints summed and Lahman IDs mapped through `bbrefID`. Hitter rows show batting WAR (which includes fielding), pitcher rows pitching WAR, and career rows the sum for that side. Seasons Baseball-Reference doesn't cover (Negro Leagues seasons before 1920, Latin American leagues) show no WAR. Pitcher lines use Lahman earned runs for ERA. Rebuild with `python3 tools/war.py war_daily_bat.txt war_daily_pitch.txt People.csv Pitching.csv`, then pack, level and build.
+
+## Season grade
+
+The season grade (a season's stats to its stock overall) is fitted on the launch card list (Card_List_Launch.csv, March 2026): about 1,050 hitter and 720 pitcher historical cards of every card type, with a per-type offset and snapshot cards as the reference. It is a soft mapping to March 2026 levels; later releases are not used. Each skill counts linearly up to a rating of 150, so one extreme skill isn't paid ever more, and real fielding runs are priced from the same cards (about 0.17 overall per run). The power-creep month term is kept as calibrated. Rebuild: `node tools/card_inputs.js Card_List_Launch.csv 250 card_inputs.json`, `python3 tools/refit_grade.py card_inputs.json 150`, `node tools/level.js`, `python3 tools/build.py`.
+
+## Greatness: our thumb on the scale
+
+The launch-card grade prices a season the way PT prices cards. On top of it, each season's real production is graded too: hitters by batting runs from wOBA against the league plus fielding runs and a positional adjustment, pitchers by runs saved against league ERA, each per full workload, levelled within its era and put on the overall scale by percentile. Above the Gold line (80) the overall moves halfway toward what production says, up or down, and the result is put back on the grade's own distribution so tier shares hold. Negro Leagues and Latin American pitching lines have no Lahman earned runs that match their stats, so those seasons keep the plain grade.

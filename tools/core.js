@@ -80,14 +80,14 @@ function hitIn(D,id,y){const r=D.bat[id+'|'+y];if(!r)return null;const c=obj(D.B
   const N=D._N||(D._N=seasonNorms(D)),full=fullPA(N,+y,r[4]);if(s.PA<full){o.short=true;const w=s.PA/full,b=hrates(obj(D.BC,benchH(D.lgb[y])));
     const mix=x=>{if(!x)return x;const z={...x};for(const k of ['HR','BB','K','BABIP','XB','AVG','OBP','SLG'])if(typeof x[k]==='number'&&typeof b[k]==='number')z[k]=w*x[k]+(1-w)*b[k];return z};
     o.s=mix(s);o.sR=mix(o.sR);o.sL=mix(o.sL)}
-  return o}
+  o.id=id;return o}
 function pitIn(D,id,y){const r=D.pit[id+'|'+y];if(!r)return null;const c=obj(D.PC,r[0]);c.BF=c.BFP;const s=prates(c);if(!s)return null;const lc=obj(D.PC,D.lgp[y]);lc.BF=lc.BFP;const l=prates(lc);
   const raw=a=>a?prates(obj(D.PSC,a)):null,sp=a=>{const x=raw(a);return x&&x.BF>=60?x:null};
   const role=s.GS/Math.max(1,s.G)>=.5?'SP':(c.SV>=10?'CL':'RP');const o={s,s0:s,sR:sp(r[1]),sL:sp(r[2]),rR:raw(r[1]),rL:raw(r[2]),l,y:+y,c,team:r[3],role};
   const N=D._N||(D._N=seasonNorms(D)),G=fullPA(N,+y,r[3])/3.1,gsr=s.GS/Math.max(1,s.G),full=G*(gsr+(1-gsr)/3);
   if(s.IP<full){o.short=true;const w=s.IP/full,L=obj(D.PC,D.lgp[y]);L.BF=L.BFP;const bp=benchP(L);bp.BF=bp.BFP;const b=prates(bp);
     const mix=x=>{if(!x)return x;const z={...x};for(const k of ['K','BB','HR','BABIP'])z[k]=w*x[k]+(1-w)*b[k];return z};o.s=mix(s);o.sR=mix(o.sR);o.sL=mix(o.sL)}
-  return o}
+  o.id=id;return o}
 // ---- season grade: stock overall on a full-season basis, levelled by era and role ----
 // 1. A short season is filled out to a full workload with bench-level play.
 // 2. Inputs are capped at the 250 rating ceiling so extreme seasons cannot bend back down.
@@ -101,19 +101,47 @@ function benchH(L){const a=L.slice(),k=FILL_H,s1=a[1]-a[2]-a[3]-a[4];a[4]*=k*k;a
 function benchP(L){const o={...L},k=FILL_P;o.HR=L.HR*(2-k)*(2-k);o.H=L.H*(1+(1-k)*.5)+(o.HR-L.HR);o.BB=L.BB*(2-k);o.SO=L.SO*k;o.BFP=L.BFP+(o.H-L.H)+(o.BB-L.BB);return o}
 function levelOf(M,grp,y,g){const lv=M.lv;if(!lv)return g;const e=lv[grp][y-lv.y0]||lv[grp][lv[grp].length-1];return lv.ref[0]+(g-e[0])/e[1]*lv.ref[1]}
 // returns {raw: unlevelled grade, o: levelled grade, fill: share of the workload that was filled, grp}
+
+// ---- "greatness" thumb on the scale: a season's real production, levelled like the grade (M.prod from tools/level.js).
+// Hitters: batting runs from wOBA vs the league + fielding runs + positional adjustment, per full season of PA.
+// Pitchers: runs saved vs league ERA, per full workload. Where production says a season was greater than its
+// PT-style grade, the overall is lifted part of the way (PROD_LIFT) for the part above PROD_FROM (Gold line); never lowered.
+const PROD_LIFT=.5,PROD_FROM=80,POSADJ={2:12.5,3:-12.5,4:2.5,5:2.5,6:7.5,7:-7.5,8:2.5,9:-7.5,10:-17.5};
+const wobaOf=c=>{const den=c.AB+c.BB+(c.HBP||0)+(c.SF||0);if(!den)return 0;const s1=c.H-c['2B']-c['3B']-c.HR;return (.69*c.BB+.72*(c.HBP||0)+.89*s1+1.27*c['2B']+1.62*c['3B']+2.1*c.HR)/den};
+function hitProd(D,N,i){const L=obj(D.BC,D.lgb[i.y]),c=i.c,pa=c.AB+c.BB+(c.HBP||0)+(c.SF||0)+(c.SH||0),full=fullPA(N,i.y,i.team);
+  const g=i.fld?gloveAt(i.fld,POS[+i.pos-2]):null;
+  const runs=(wobaOf(c)-wobaOf(L))/1.25*pa+(g?g.r*Math.min(1,pa/full):0)+(POSADJ[+i.pos]||0)*pa/650;
+  return runs*650/Math.max(pa,full)}
+function pitProd(M,D,i,full){const er=D.er?.[i.id+'|'+i.y],lg=M.prod?.lgERA?.[i.y-M.prod.y0];if(er==null||lg==null)return null;
+  const ip=i.c.IPouts/3;return (lg*ip/9-er)*full/Math.max(ip,full)}
+// production -> overall: its z-score within the era, put on the grade scale by percentile (M.prod.map[grp]: z knots -> overall)
+function prodO(M,grp,y,r){if(r==null||!M.prod||!M.prod.map)return null;const t=M.prod[grp]?.[y-M.prod.y0];if(!t||!t[1])return null;
+  const z=(r-t[0])/t[1],k=M.prod.map[grp],a=k.z,o=k.o,n=a.length;if(z<=a[0])return o[0];if(z>=a[n-1])return o[n-1]+(z-a[n-1])*(o[n-1]-o[n-2])/Math.max(1e-6,a[n-1]-a[n-2]);
+  let i=0,j=n-1;while(j-i>1){const m=(i+j)>>1;if(a[m]<=z)i=m;else j=m}return o[i]+(z-a[i])*(o[j]-o[i])/Math.max(1e-6,a[j]-a[i])}
+function lift(o,p){return p==null?o:o+PROD_LIFT*(Math.max(p,PROD_FROM)-Math.max(o,PROD_FROM))}
+// knot map x -> y with straight extension past both ends
+function knot(k,x){const a=k.x,o=k.y,n=a.length;if(x<=a[0])return o[0]+(x-a[0])*(o[1]-o[0])/Math.max(1e-6,a[1]-a[0]);if(x>=a[n-1])return o[n-1]+(x-a[n-1])*(o[n-1]-o[n-2])/Math.max(1e-6,a[n-1]-a[n-2]);
+  let i=0,j=n-1;while(j-i>1){const m=(i+j)>>1;if(a[m]<=x)i=m;else j=m}return o[i]+(x-a[i])*(o[j]-o[i])/Math.max(1e-6,a[j]-a[i])}
+// the blend pulls the tails in, so it is put back on the grade's own distribution (M.prod.fin): tier shares hold
+function finalO(M,grp,o0,p){const b=lift(o0,p),k=M.prod&&M.prod.fin&&M.prod.fin[grp];return k?knot(k,b):b}
 function hitGrade(M,D,N,i){const full=fullPA(N,i.y,i.team),pa=i.s.PA;let c=i.c,s=i.s,run=i.run,fill=0;
   if(pa<full){const L=D.lgb[i.y],f=(full-pa)/(L[0]+L[5]+L[7]+L[8]+L[9]),B=benchH(L);c=obj(D.BC,i.a.map((v,j)=>v+B[j]*f));s=hrates(c);run=runOf(c);fill=1-pa/full}
-  const x=HS.map(k=>Math.min(RCAP,sdisp(s,i.l,k)));
-  let raw=dot([1,...x,...x.map(v=>v*v/100),Math.log(s.PA),...run,...[2,3,4,5,6,7,8,9,10].map(k=>i.pos===String(k)?1:0),CLASS_MO],M.hit.stock);
-  // fielding feeds the overall: fielding runs a season at his main spot, priced like the same runs at the plate (M.gloveOvr)
-  const g=i.fld&&M.gloveOvr?gloveAt(i.fld,POS[+i.pos-2]):null,glove=g?M.gloveOvr*g.r:0;raw+=glove;
-  return {raw,o:levelOf(M,'H',i.y,raw),fill,grp:'H',glove}}
+  // M.hit.cap: ratings above it count at the cap (real PT overalls stop paying for extreme single skills)
+  const x=HS.map(k=>Math.min(M.hit.cap||RCAP,sdisp(s,i.l,k)));
+  const feat=[1,...x,...x.map(v=>v*v/100),Math.log(s.PA),...run,...[2,3,4,5,6,7,8,9,10].map(k=>i.pos===String(k)?1:0),CLASS_MO];
+  let raw=dot(feat,M.hit.stock);
+  // fielding feeds the overall: fielding runs a season at his main spot, priced at M.gloveOvr overall points per run
+  const g=i.fld?gloveAt(i.fld,POS[+i.pos-2]):null,glove=g&&M.gloveOvr?M.gloveOvr*g.r:0;raw+=glove;
+  const pr=hitProd(D,N,i),po=prodO(M,'H',i.y,pr),o0=levelOf(M,'H',i.y,raw);
+  return {raw,o:finalO(M,'H',o0,po),o0,pr,po,fill,grp:'H',glove,feat,gr:g?g.r:0}}
 function pitGrade(M,D,N,i){const G=fullPA(N,i.y,i.team)/3.1,s0=i.s,gsr=s0.GS/Math.max(1,s0.G),full=G*(gsr+(1-gsr)/3);let c=i.c,fill=0;
   if(s0.IP<full){const L=obj(D.PC,D.lgp[i.y]),f=(full-s0.IP)*3/L.IPouts,k=full/s0.IP,B=benchP(L);c={...i.c};
     for(const key of ['IPouts','H','HR','BB','SO','HBP','BFP'])c[key]=i.c[key]+B[key]*f;c.BF=c.BFP;c.G=i.c.G*k;c.GS=i.c.GS*k;fill=1-s0.IP/full}
-  const s=prates(c),x=PS.map(k=>Math.min(RCAP,pdisp(s,i.l,k))),ipgs=s.GS>0?s.IP/Math.max(1,s.GS):0,grp=i.role==='SP'?'SP':'RP';
-  const raw=dot([1,...x,...x.map(v=>v*v/100),Math.log(s.BF),ipgs,s.GS/Math.max(1,s.G),s.IP/Math.max(1,s.G),CLASS_MO],M.pit.stock);
-  return {raw,o:levelOf(M,grp,i.y,raw),fill,grp}}
+  const s=prates(c),x=PS.map(k=>Math.min(M.pit.cap||RCAP,pdisp(s,i.l,k))),ipgs=s.GS>0?s.IP/Math.max(1,s.GS):0,grp=i.role==='SP'?'SP':'RP';
+  const feat=[1,...x,...x.map(v=>v*v/100),Math.log(s.BF),ipgs,s.GS/Math.max(1,s.G),s.IP/Math.max(1,s.G),CLASS_MO];
+  const raw=dot(feat,M.pit.stock);
+  const pr=pitProd(M,D,i,full),po=prodO(M,grp,i.y,pr),o0=levelOf(M,grp,i.y,raw);
+  return {raw,o:finalO(M,grp,o0,po),o0,pr,po,fill,grp,feat}}
 // engine-curve value (wOBA-like) on a neutral field vs an average opponent
 function hside(p,e,k,b,g,sp){let K=Math.max(0,Math.min(500,fwd(d2i(k),TB.K))),BB=Math.max(0,fwd(d2i(e),TB.BB)),HR=Math.max(0,fwd(d2i(p),TB.HR)),bab=Math.max(.1,Math.min(.6,fwd(d2i(b),TB.BABIP))),gap=fwd(d2i(g),TB.XB);
   const H=(550-K-HR)*bab+HR,XB=Math.max(0,gap*(H-HR)/125),t3=sp<50?.04:sp<100?.04+(sp-50)*.0012:.10+(sp-100)*.001,T3=XB*t3,D2=XB-T3,S1=H-HR-XB;
@@ -125,11 +153,19 @@ function pval(c){const r=pside(c['Stuff vR'],c['Control vR'],c['pHR vR'],c['pBAB
 // ---- tiers, careers and arcs ----
 const TIER_NAMES=['Iron','Bronze','Silver','Gold','Diamond','Perfect'];
 const tierIx=v=>{const o=Math.round(v);return o<60?0:o<70?1:o<80?2:o<90?3:o<100?4:5};
-// S: one player's seasons on one side, oldest first, each {y,o,fill}. Career overall = halfway between
-// the 7-year peak and the 15-year body of work; a missing or sub-40 season counts as 40.
-function careerOf(S){if(!S.length)return null;const g=S.map(s=>s.o).sort((a,b)=>b-a);
-  const top=n=>{let t=0;for(let i=0;i<n;i++)t+=i<g.length?Math.max(40,g[i]):40;return t/n};const peak=top(7),body=top(15);
-  return {o:(peak+body)/2,peak,body,best:g[0],n:S.length,full:S.reduce((a,s)=>a+(1-s.fill),0)}}
+// S: one player's seasons on one side, oldest first, each {y,o,fill}. Career strength = the 7-year peak
+// (a missing or sub-40 season counts as 40) plus a longevity bonus: every season past the best 7 adds
+// CAR_B points for each 40 points it grades above CAR_F (a 100 season adds 1.5, an 80 adds 0.75, under 60 nothing).
+// The overall then puts that strength on the season scale (M.car, from tools/level.js): a career at the same
+// percentile among real careers (5+ full seasons) as a season among full seasons gets that season's overall.
+const CAR_B=+(typeof process!=="undefined"&&process.env&&process.env.CAR_B)||1.5,CAR_F=60,CAR_N=7;
+function carCurve(M,side,x){const k=M&&M.car&&M.car[side];if(!k)return x;const r=k.r,o=k.o,n=r.length;
+  if(x<=r[0])return o[0]+(x-r[0])*(o[1]-o[0])/Math.max(1e-6,r[1]-r[0]);if(x>=r[n-1])return o[n-1]+(x-r[n-1])*(o[n-1]-o[n-2])/Math.max(1e-6,r[n-1]-r[n-2]);
+  let a=0,b=n-1;while(b-a>1){const m=(a+b)>>1;if(r[m]<=x)a=m;else b=m}return o[a]+(x-r[a])*(o[b]-o[a])/Math.max(1e-6,r[b]-r[a])}
+function careerOf(S,M,side){if(!S.length)return null;const g=S.map(s=>s.o).sort((a,b)=>b-a);
+  let peak=0;for(let i=0;i<CAR_N;i++)peak+=i<g.length?Math.max(40,g[i]):40;peak/=CAR_N;
+  let bonus=0;for(let i=CAR_N;i<g.length;i++)bonus+=CAR_B*Math.max(0,g[i]-CAR_F)/40;
+  const raw=peak+bonus;return {o:carCurve(M,side,raw),raw,peak,bonus,best:g[0],n:S.length,full:S.reduce((a,s)=>a+(1-s.fill),0)}}
 function arcOf(S){const n=S.length,g=S.map(s=>s.o);
   const sm=g.map((v,i)=>{if(n<3)return v;if(i===0)return (g[0]+g[1])/2;if(i===n-1)return (g[n-1]+g[n-2])/2;const a=[g[i-1],v,g[i+1]].sort((x,y)=>x-y);return a[1]});
   const pk=Math.max(...sm),lo=Math.min(...sm);const near=sm.map((v,i)=>v>=pk-3?i:-1).filter(i=>i>=0);const ip=near.reduce((a,b)=>a+b,0)/near.length;
@@ -173,7 +209,7 @@ function splitType(M,side,hand,card,o){const H=side==='H',v=H?hval(card):pval(ca
   const sp=suf=>{const c={Speed:card.Speed};for(const k of sk)c[k]=card[k+suf];return (H?hitProfile(M,c,o):pitProfile(M,c,o)).d},dr=sp(' vR'),dl=sp(' vL'),T=TWO_T[side];
   const two=sk.some((k,j)=>(dr[j]>=T&&dl[j]<=-T)||(dl[j]>=T&&dr[j]<=-T)); // a strength against one hand is a hole against the other
   return {t:splitClass(side,hand,gap,two),gap}}
-if(typeof module!=='undefined')module.exports={gloveAt,RUN_WOBA,SCALE_Q,END_MO,fullScale,SCALE_KEYS,hitCard,pitCard,hitStock,pitStock,hval,pval,hside,pside,hrates,prates,sdisp,pdisp,obj,hitIn,pitIn,seasonNorms,fullPA,hitGrade,pitGrade,levelOf,careerOf,arcOf,refAt,hitProfile,pitProfile,profileTag,tierIx,TIER_NAMES,HSKILL,PSKILL,CLASS_MO,PROF_T,PROF_CAP,profOvr,splitType,splitClass,SPLIT_T};
+if(typeof module!=='undefined')module.exports={hitProd,pitProd,prodO,lift,PROD_LIFT,PROD_FROM,careerOf,carCurve,CAR_B,CAR_F,CAR_N,gloveAt,RUN_WOBA,SCALE_Q,END_MO,fullScale,SCALE_KEYS,hitCard,pitCard,hitStock,pitStock,hval,pval,hside,pside,hrates,prates,sdisp,pdisp,obj,hitIn,pitIn,seasonNorms,fullPA,hitGrade,pitGrade,levelOf,careerOf,arcOf,refAt,hitProfile,pitProfile,profileTag,tierIx,TIER_NAMES,HSKILL,PSKILL,CLASS_MO,PROF_T,PROF_CAP,profOvr,splitType,splitClass,SPLIT_T};
 // Rebuild the database object from the packed file written by tools/pack.py (lossless; same shape as the old data.json)
 function unpackData(P){if(P.v!==2)return P;const D={...P.meta,lgb:P.lgb,lgp:P.lgp},ids=P.ids,T=P.teams;
   const row=(C,i)=>C.map(c=>c[i]),undelta=a=>{const o=new Array(a.length);let v=0;for(let i=0;i<a.length;i++)o[i]=v+=a[i];return o};
@@ -185,6 +221,8 @@ function unpackData(P){if(P.v!==2)return P;const D={...P.meta,lgb:P.lgb,lgp:P.lg
       out[ids[o.p[i]]+'|'+o.y[i]]=pos?[t,R,L,row(o.pos,i),T[o.team[i]]]:[t,R,L,T[o.team[i]]]}
     return out};
   D.bat=side(P.bat,D.BC,D.SC,true);D.pit=side(P.pit,D.PC,D.PSC,false);
+  const keyed=(o,col,f)=>{if(!o[col])return;const out={};for(let i=0;i<o.p.length;i++){const v=o[col][i];if(v!=null)out[ids[o.p[i]]+'|'+o.y[i]]=f(v)}return out};
+  if(P.bat.war)D.wb=keyed(P.bat,'war',v=>v/10);if(P.pit.war)D.wp=keyed(P.pit,'war',v=>v/10);if(P.pit.er)D.er=keyed(P.pit,'er',v=>v);
   if(P.fld){const f=P.fld,p=undelta(f.p),y=undelta(f.y);D.fld={};
     for(let i=0;i<p.length;i++){const k=ids[p[i]]+'|'+y[i],r=row(f.c,i);(D.fld[k]??={})[D.FP[f.pos[i]]]=[r[0],r[1],r[2]/10,r[3]/10,r[4]/10,r[5]/10]}}
   return D}
