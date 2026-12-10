@@ -40,7 +40,7 @@ button,select,input{font:inherit;color:inherit}
 .lst{border:2px solid var(--ink);background:var(--bg);border-radius:12px;min-height:54px;font-family:"Barlow Condensed",Inter,sans-serif;font-weight:800;font-size:22px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 .lst b{font-family:Inter,sans-serif;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--mut);margin-left:4px}
 .go:disabled,.lst:disabled{opacity:.45;cursor:default}
-@media(max-width:560px){.ftier{grid-template-columns:repeat(3,minmax(0,1fr))}.ftier button{font-size:15px;min-height:38px}.fgo{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}.fgo .go{font-size:18px;padding:0 8px;white-space:nowrap;letter-spacing:.03em}.lst{font-size:18px}.fsel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fsel label:first-child{grid-column:1/-1}}
+@media(max-width:560px){.ftier{grid-template-columns:repeat(3,minmax(0,1fr))}.ftier button{font-size:15px;min-height:38px}.fgo{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}.fgo .go{font-size:18px;padding:0 8px;white-space:nowrap;letter-spacing:.03em}.lst{font-size:18px}.fsel{gap:6px}.fsel select{font-size:14px;padding:0 6px;height:42px}}
 
 .seg2{display:flex;background:var(--panel);border-radius:12px;padding:4px;gap:4px}
 .seg2 button{flex:1;border:0;background:none;border-radius:9px;padding:0 16px;min-height:46px;font-weight:600;font-size:15px;color:var(--mut);cursor:pointer}
@@ -89,7 +89,7 @@ button,select,input{font:inherit;color:inherit}
   <div class="ftier" id="fTier" role="group" aria-label="Tier"></div>
   <div class="fsel">
    <label><span>Position</span><select id="fPos"></select></label>
-   <label><span>How it wins</span><select id="fFam"></select></label>
+   <label><span>Profile</span><select id="fFam"></select></label>
    <label><span>Splits</span><select id="fSt"></select></label>
   </div>
   <div class="fgo"><button id="fList" class="lst">List <b id="fCount"></b></button><button id="genBtn" class="go"><span>Random</span></button></div>
@@ -151,11 +151,7 @@ input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--tier)}
 .mmed{position:absolute;top:4px;width:2px;height:14px;background:var(--ink)}
 .mdot{position:absolute;top:2px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--tier);border:3px solid var(--panel);box-shadow:0 1px 4px #0006;transition:left .3s}
 </style>
-<section class="band ctlband" style="padding-top:10px;padding-bottom:0"><div class="wrap ctl">
- <div class="c"><div class="lab">Overall <b id="ovrV">–</b></div><input type="range" id="ovr" min="40" max="105" step="1" value="80" aria-label="Overall rating"></div>
- <div class="c"><div class="lab">Release <b id="moV">–</b></div><input type="range" id="mo" min="0" max="12" step="1" value="0" aria-label="Release month"></div>
- <div class="c"><div class="lab"><span id="valLab">Model value</span> <b id="valV">–</b></div><svg id="curve" class="curve" role="img" aria-label="Model value across overall ratings"></svg></div>
-</div></section>
+
 
 <style>
 .bench{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(10px,2vw,20px) clamp(14px,3vw,40px);align-items:stretch}
@@ -241,6 +237,7 @@ input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--tier)}
 .rr .b{height:9px;border:1px solid #c9d1db;border-radius:3px;padding:1px;background:#0006}
 .rr .b i{display:block;height:100%;border-radius:2px;transition:width .18s ease,background-color .18s}
 .rr.prim .t{color:#f0a15a}
+.fpart{margin:10px 0 0;font-size:13px;color:#c5ccd4;line-height:1.5}.fpart b{color:#f2f4f7}.fpart em{font-style:normal;color:#9aa6b2}.fpart .post{color:#5fd38a}.fpart .negt{color:#ff7b72}
 .sg{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr);gap:7px 16px;align-items:center}
 .ph2{font-size:12px;color:#9aa6b2;font-weight:600}.ph2 em{font-style:normal;font-weight:400;opacity:.8}
 .sc{display:grid;grid-template-columns:3ch minmax(0,1fr) 4.2ch;gap:8px;align-items:center;font-variant-numeric:tabular-nums}
@@ -305,6 +302,9 @@ input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--tier)}
 </div>
 <style>
 /* season and career class */
+.cyr{margin-left:auto;font-weight:800;font-size:22px;color:var(--mut)}
+.cstr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}.cl2{font-size:12px;font-weight:600;color:var(--mut);width:100%}
+.ch{font-size:13px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-variant-numeric:tabular-nums}.ch.net{border-color:currentColor}
 .cells{display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:10px}
 .cells>div{flex:1 1 92px;background:var(--bg);padding:6px 10px;display:grid;align-content:start;gap:1px;min-width:0}
 .cp .cells>div{background:color-mix(in srgb,var(--panel) 60%,var(--bg))}
@@ -313,7 +313,7 @@ input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--tier)}
 .cells em{font-style:normal;font-size:11px;color:var(--mut);line-height:1.25}
 .line{margin-top:0}.line>div{flex-basis:70px}
 .line>div:nth-child(2),.cells>.w2{flex:2 1 190px}
-.cls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:start;margin-top:16px}
+.cls{display:grid;grid-template-columns:minmax(0,1fr)!important;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:start;margin-top:16px}
 @media(max-width:860px){.cls{grid-template-columns:minmax(0,1fr)}}
 .cp{background:var(--panel);border-radius:14px;padding:14px 16px;font-variant-numeric:tabular-nums}
 .cph{display:flex;align-items:center;gap:10px}
@@ -369,12 +369,18 @@ input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--tier)}
 .yx span{font-size:10px;color:var(--mut);text-align:center;overflow:visible;white-space:nowrap;justify-self:center;width:0;display:flex;justify-content:center}
 .alt{margin-top:10px;border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:34px;padding:0 12px;font-size:13px;font-weight:600;cursor:pointer}
 </style>
-<div class="wrap cls"><section class="cp" id="clsS" aria-label="Season class"></section><section class="cp" id="clsC" aria-label="Career class"></section></div>
-<div class="wrap" style="margin-top:16px"><div class="rp" id="rp"></div></div>
+<div class="ctlband" style="margin-top:12px"><div class="wrap ctl">
+ <div class="c"><div class="lab">Overall <b id="ovrV">–</b></div><input type="range" id="ovr" min="40" max="105" step="1" value="80" aria-label="Overall rating"></div>
+ <div class="c"><div class="lab">Release <b id="moV">–</b></div><input type="range" id="mo" min="0" max="12" step="1" value="0" aria-label="Release month"></div>
+ <div class="c"><div class="lab"><span id="valLab">Model value</span> <b id="valV">–</b></div><svg id="curve" class="curve" role="img" aria-label="Model value across overall ratings"></svg></div>
+</div></div>
+<div class="wrap" style="margin-top:12px"><div class="rp" id="rp"></div></div>
+<div class="wrap cls"><section class="cp" id="clsS" aria-label="How the card plays"></section><section class="cp" id="clsC" aria-label="Career"></section></div>
 </main>
 <footer class="band" style="border-top:1px solid var(--line);margin-top:24px"><div class="wrap small mut" style="max-width:80ch">
  <p style="margin:0 0 8px"><b style="color:var(--ink)">How it works.</b> Each season's rates (strikeouts, walks, homers, BABIP, extra-base hits) are compared with that year's league, run back through the game engine's at-bat curves, and mapped to card ratings by a model fitted on about 3,300 real Perfect Team cards. Ratings land within about ±15 of real cards at the same overall. The overall, release month and power-creep curve are yours to move. Unofficial fan tool, not affiliated with Out of the Park Developments.</p>
  <p style="margin:0 0 8px"><b style="color:var(--ink)">Season and career class.</b> A season's stock overall is graded on a full workload (a short season is filled out with bench-level play), then levelled against full seasons of the same role within five years either side, so about 1 full season in 100 is Perfect, 3 or 4 Diamond and 12 Gold in every era. A career's overall is halfway between its best 7 seasons and its best 15, with a missing year counted as 40. The profile shows where a card's value comes from, in points of wOBA against the typical card at the same overall. Fielding quality is not in the data, so glove-first players grade on the bat alone.</p>
+ <p style="margin:0 0 8px"><b style="color:var(--ink)">Fielding.</b> Defense comes from the Lahman fielding tables: each season's plays, errors, outfield assists, catcher caught-stealing and passed balls, and double plays are measured against the league at that position that year, turned into runs, and scaled so a regular's spread matches modern fielding metrics (about 9 runs a season at shortstop). Runs are per full season, shrunk toward average for part-time play. A spot's rating moves 2.5 points per run, and a run is worth about 2 points of wOBA in the profile. Range from box-score totals cannot see a staff's strikeouts or ground-ball mix, so single seasons are rough.</p>
  <p style="margin:0 0 8px"><b style="color:var(--ink)">Types.</b> The value type names the skill that adds the most against a typical card at the same overall and the one that costs the most (at least 10 points of wOBA for hitters, 5 for pitchers). The split type is the card's gap between right- and left-handed opponents: even under 20 points for hitters (15 for pitchers), extreme from 45 (35), reverse when the gap runs against the player's own hand, two-faced when a strength against one hand is a hole against the other. An oddball has a quirky split, a value type held by fewer than 1 season in 100, or a lopsided profile (a plus and a minus each four times the threshold).</p>
  <p style="margin:0">Season statistics: Lahman Baseball Database / Chadwick Baseball Databank (CC BY-SA 3.0). Split statistics: the information used here was obtained free of charge from and is copyrighted by Retrosheet, www.retrosheet.org.</p>
 </div></footer>
@@ -589,7 +595,8 @@ function front(c,t,p){const nm=p[0];const H=cur.kind==='H';const pos=H?POSN[cur.
   if(H){const S=['L','R'];const rows=[['BABIP','BABIP'],['Avoid K','Avoid Ks'],['Power','Power'],['Eye','Eye'],['Gap','Gap']];
     h+=`<div class="blk"><h3>Splits</h3><div class="sg"><div></div><div class="ph2">vs LHP <em>card · season pct</em></div><div class="ph2">vs RHP</div>${rows.map(([k,l])=>`<div class="rl">${l}</div>`+sc(c[k+' vL'],spct(k,'L'))+sc(c[k+' vR'],spct(k,'R'))).join('')}</div></div>`;
     const ps=['C','1B','2B','3B','SS','LF','CF','RF'].filter(k=>c['Pos Rating '+k]>0);
-    h+=`<div class="blk"><h3>Running &amp; defense</h3><div class="mg">${mini('Speed',c.Speed)+mini('Steal',c.Stealing)+mini('Baserun',c.Baserunning)}${ps.map(k=>mini(k+` <em>${cur.inp.games[k]}G</em>`,c['Pos Rating '+k],k===POSN[cur.inp.pos]?'prim':'')).join('')||'<div class="mn"><span>DH only</span></div>'}</div></div>`}
+    const G=c._glove,fr=G?`<p class="fpart">${G.pos} fielding, runs a season: ${[['Range',G.parts[0]],['Hands',G.parts[1]],['Arm',G.parts[2]],['DP',G.parts[3]]].filter(([n,v])=>Math.abs(v)>=.05||n!=='DP'&&!(n==='Arm'&&!['C','LF','CF','RF'].includes(G.pos))).map(([n,v])=>`${n} <b class="${v>=.5?'post':v<=-.5?'negt':''}">${v>0?'+':v<0?'−':''}${Math.abs(v).toFixed(1)}</b>`).join(' · ')} · <b>${G.r>0?'+':G.r<0?'−':''}${Math.abs(G.r).toFixed(1)}</b> total <em>(${G.g} G, ${G.inn} inn)</em></p>`:'';
+    h+=`<div class="blk"><h3>Running &amp; defense</h3><div class="mg">${mini('Speed',c.Speed)+mini('Steal',c.Stealing)+mini('Baserun',c.Baserunning)}${ps.map(k=>mini(k+` <em>${cur.inp.games[k]}G</em>`,c['Pos Rating '+k],k===POSN[cur.inp.pos]?'prim':'')).join('')||'<div class="mn"><span>DH only</span></div>'}</div>${fr}</div>`}
   else{const rows=[['Stuff','Stuff'],['pBABIP','PBABIP'],['pHR','HR Allowed'],['Control','Control']];
     h+=`<div class="blk"><h3>Splits</h3><div class="sg"><div></div><div class="ph2">vs LHB <em>card · season pct</em></div><div class="ph2">vs RHB</div>${rows.map(([k,l])=>`<div class="rl">${l}</div>`+sc(c[k+' vL'],spct(k,'L'))+sc(c[k+' vR'],spct(k,'R'))).join('')}</div></div>`;
     const ar=D.pitches.map((n,i)=>[n,p[3][i]]).filter(x=>x[1]>0).map(x=>esc(x[0])).join(' · ');
@@ -645,11 +652,11 @@ function value(c){const t=tierOf(st.ovr),key=cur.kind==='H'?'hit':(cur.inp.role=
   const at99=vf(H?hitCard(M,cur.inp,99,st.mo,st.type):pitCard(M,cur.inp,99,st.mo,st.type)),at105=vf(H?hitCard(M,cur.inp,105,st.mo,st.type):pitCard(M,cur.inp,105,st.mo,st.type));
 }
 // ---- season and career class ----
-const CN={H:{Power:['Power','light power'],Eye:['On-base','few walks'],'Avoid K':['Low-K','strikeouts'],BABIP:['Average','low average'],Gap:['Gap','few extra bases']},
+const CN={H:{Glove:['Glove-first','a weak glove'],Power:['Power','light power'],Eye:['On-base','few walks'],'Avoid K':['Low-K','strikeouts'],BABIP:['Average','low average'],Gap:['Gap','few extra bases']},
           P:{Stuff:['Strikeout','few strikeouts'],Control:['Command','walks'],pHR:['Homer-proof','homers'],pBABIP:['Soft-contact','hittable']}};
-const SKL={Power:'Power',Eye:'Eye','Avoid K':'Avoid K',BABIP:'BABIP',Gap:'Gap',Stuff:'Stuff',Control:'Control',pHR:'HR allowed',pBABIP:'PBABIP'};
+const SKL={Glove:'Glove',Power:'Power',Eye:'Eye','Avoid K':'Avoid K',BABIP:'BABIP',Gap:'Gap',Stuff:'Stuff',Control:'Control',pHR:'HR allowed',pBABIP:'PBABIP'};
 const SKS={Power:'PWR',Eye:'EYE','Avoid K':'AVK',BABIP:'BAB',Gap:'GAP',Stuff:'STU',Control:'CON',pHR:'HRA',pBABIP:'PBA'};
-function tagText(kind,t){const n=CN[kind],w=kind==='H'?'bat':'arm';
+function tagText(kind,t){const n=CN[kind],w=kind==='H'?'bat':'arm';if(t.carry==='Glove')return t.drag?`Glove-first, ${n[t.drag][1]}`:'Glove-first, no real hole';
   if(t.carry&&t.drag)return `${n[t.carry][0]} ${w}, ${n[t.drag][1]}`;
   if(t.carry)return t.ups>=3?`Complete ${w}, ${n[t.carry][0].toLowerCase()} first`:`${n[t.carry][0]} ${w}, no real hole`;
   if(t.drag)return `Even ${w}, ${n[t.drag][1]}`;return `Even ${w}`}
@@ -660,13 +667,13 @@ function sideSeasons(id,kind){const out=[],src=kind==='H'?D.bat:D.pit,p=IDM.get(
 function profOf(kind,s){if(s.p)return s.p;const ov=profOvr(s.o);s.card=kind==='H'?hitCard(M,s.i,ov,CLASS_MO,'7'):pitCard(M,s.i,ov,CLASS_MO,'7');return s.p=kind==='H'?hitProfile(M,s.card,ov):pitProfile(M,s.card,ov)}
 // card strength: every row is the card's rating against the typical card at the same overall, then what that gap is worth
 function divBars(kind,p,ex={}){const H=kind==='H',r0=x=>Math.round(x);
-  const rows=p.skills.map((k,j)=>({l:SKL[k],v:p.vals[j],t:p.refv[j],d:p.d[j]}));
+  const rows=p.skills.map((k,j)=>({l:k==='Glove'&&p.glove?p.glove.pos+' glove':SKL[k],v:p.vals[j],t:p.refv[j],d:p.d[j]}));
   if(H&&p.spd)rows.push({l:'Speed',v:p.spd.v,t:p.spd.t,d:p.spd.d});
   const mx=Math.max(H?15:8,...rows.map(x=>Math.abs(x.d*1000)),Math.abs(p.total*1000)),w=x=>Math.abs(x*1000)/mx*36;
   const bar=(x,txt,cls='')=>{const r=Math.round(x*1000),c=r>0?'pos':r<0?'neg':'nil';return `<span class="dt"><i class="${c} ${cls}" style="${x>=0?'left:50%':'right:50%'};width:${w(x).toFixed(1)}%"></i><b class="${c}t" style="${x>=0?`left:calc(50% + ${w(x).toFixed(1)}% + 6px)`:`right:calc(50% + ${w(x).toFixed(1)}% + 6px)`}">${txt??(r===0?'0':pts(x))}</b></span>`};
   const lab=(a,v,t)=>`<span class="dl">${a}<small>${r0(v)} <em>vs ${r0(t)}</em></small></span>`;
   let h=rows.map(x=>`<div class="dvr">${lab(x.l,x.v,x.t)}${bar(x.d)}</div>`).join('');
-  h+=`<div class="dvr net"><span class="dl">Net<small>${H?'wOBA':'allowed'} ${f3(p.value)} <em>vs ${f3(p.typical)}</em></small></span>${bar(p.total)}</div>`;
+  h+=`<div class="dvr net"><span class="dl">Net<small>${p.glove?`bat ${pts(p.bat)} · glove ${pts(p.total-p.bat)}`:`${H?'wOBA':'allowed'} ${f3(p.value)} <em>vs ${f3(p.typical)}</em>`}</small></span>${bar(p.total)}</div>`;
   // rows in other units sit under a dashed line: stamina in rating points, position in overall points
   const rt=[];if(!H&&p.sta)rt.push({l:'Stamina',sub:`${r0(p.sta.v)} <em>vs ${r0(p.sta.t)}</em>`,g:p.sta.v-p.sta.t,u:'rtg',m:15});
   if(ex.pos)rt.push({l:ex.pos.pos+' spot',sub:'credit in the overall',g:ex.pos.d,u:'ovr',m:5});
@@ -701,13 +708,14 @@ function renderClass(){if(!cur||!NM)return;const kind=cur.kind,H=kind==='H',S=cu
   // position credit: what the overall model pays for the spot he plays, against the average spot
   const PCO=M.hit.stock.slice(15,24),PCM=PCO.reduce((a,b)=>a+b,0)/9,PNS=['C','1B','2B','3B','SS','LF','CF','RF','DH'];
   const glove=x=>{if(kind!=='H')return null;const pp=POSN[x.i.pos],k=PNS.indexOf(pp);return k<0?null:{pos:pp,d:PCO[k]-PCM}};
-  $('clsS').innerHTML=`<div class="cph"><h2>${s.y} season</h2></div><div class="cells">${cells.join('')}</div>
+  $('clsS').innerHTML=`<div class="cph"><h2>How it plays</h2><span class="cyr">${s.y}</span></div><div class="cells">${cells.join('')}</div>
    <div class="ptag">${tagText(kind,tg)}<small>card ratings vs a typical ${pov} · points of wOBA</small></div>${divBars(kind,p,{pos:glove(s)})}`;
   // career
   const k=careerOf(S),arc=arcOf(S),y0=S[0].y,y1=S[S.length-1].y,by={};for(const x of S)by[x.y]=x;const yrs=[];for(let y=y0;y<=y1;y++)yrs.push(y);
   const skills=H?HSKILL:PSKILL;
   const best=S.slice().sort((a,b)=>b.o-a.o).slice(0,7),PB=best.map(x=>profOf(kind,x)),av=f=>PB.reduce((t,x)=>t+f(x),0)/PB.length;
-  const pk={skills,d:skills.map((_,j)=>av(x=>x.d[j])),vals:skills.map((_,j)=>av(x=>x.vals[j])),refv:skills.map((_,j)=>av(x=>x.refv[j])),total:av(x=>x.total),value:av(x=>x.value),typical:av(x=>x.typical),
+  const sk2=H&&PB.filter(x=>x.glove).length*2>=PB.length?[...skills,'Glove']:skills,at=(x,k,f)=>{const j=x.skills.indexOf(k);return j<0?0:f(x,j)},GB=PB.filter(x=>x.glove);
+  const pk={skills:sk2,d:sk2.map(k=>av(x=>at(x,k,(x,j)=>x.d[j]))),vals:sk2.map(k=>k==='Glove'?GB.reduce((t,x)=>t+x.glove.v,0)/GB.length:av(x=>at(x,k,(x,j)=>x.vals[j]))),refv:sk2.map(k=>k==='Glove'?GB.reduce((t,x)=>t+x.glove.t,0)/GB.length:av(x=>at(x,k,(x,j)=>x.refv[j]))),total:av(x=>x.total),bat:av(x=>x.bat??x.total),value:av(x=>x.value),typical:av(x=>x.typical),
     spd:H?{v:av(x=>x.spd.v),t:av(x=>x.spd.t),d:av(x=>x.spd.d)}:null,sta:H?null:{v:av(x=>x.sta.v),t:av(x=>x.sta.t)}},ptg=profileTag(pk);
   let cdef=null;if(H){const G=best.map(x=>glove(x)).filter(Boolean);if(G.length){const cnt={};for(const g of G)cnt[g.pos]=(cnt[g.pos]||0)+1;const pos=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];cdef=G.find(g=>g.pos===pos)}}
   const rk=ALL?`<b>${ord(above(ALL.rank[kind],k.o)+1)}</b> of ${ALL.rank[kind].length.toLocaleString()} ${H?'hitter':'pitcher'} careers`:'ranking…';
@@ -716,9 +724,8 @@ function renderClass(){if(!cur||!NM)return;const kind=cur.kind,H=kind==='H',S=cu
   const tn=i=>TIERS[i][0];
   $('clsC').innerHTML=`<div class="cph">${badge(k.o)}<h2>Career${H?'':' on the mound'}</h2><span class="ov">${Math.round(k.o)}</span></div>
    <div class="cells">${[['Seasons',S.length,`${y0}–${String(y1).slice(2)}`],['Peak',Math.round(k.peak),'best 7'],['Body',Math.round(k.body),'best 15'],['Rank',ALL?`${(above(ALL.rank[kind],k.o)+1).toLocaleString()} / ${ALL.rank[kind].length.toLocaleString()}`:'…',H?'hitter careers':'pitcher careers']].map(([a,b,c])=>`<div><span>${a}</span><b>${b}</b><em>${c}</em></div>`).join('')}</div>
-   <div class="ptag">${arc.shape}<small>${tn(arc.path[0])} ▸ ${tn(arc.path[1])} ▸ ${tn(arc.path[2])}</small></div>
    ${arcChart(S,cur.y)}
-   <div class="ptag">${tagText(kind,ptg)}<small>best ${best.length} season${best.length>1?'s':''}</small></div>${divBars(kind,pk,{pos:cdef})}${alt}`;
+   <div class="cstr"><span class="cl2">Best ${best.length} season${best.length>1?'s':''} vs typical</span>${pk.skills.map((k,j)=>({l:SKL[k],d:pk.d[j]})).concat(H&&pk.spd?[{l:'Speed',d:pk.spd.d}]:[]).filter(x=>Math.round(x.d*1000)!==0).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).map(x=>`<span class="ch ${x.d>0?'post':'negt'}">${x.l} ${pts(x.d)}</span>`).join('')}<span class="ch net ${pk.total>=0?'post':'negt'}">Net ${pts(pk.total)}</span>${cdef?`<span class="ch">${cdef.pos} spot ${cdef.d>0?'+':'−'}${Math.abs(Math.round(cdef.d*10)/10)} ovr</span>`:''}</div>${alt}`;
   const al=$('altSide');if(al)al.onclick=()=>{const b=OS.slice().sort((a,b)=>b.o-a.o)[0];pick(cur.id,b.y,oth)}}
 $('clsC').addEventListener('click',e=>{const b=e.target.closest('#arc button');if(b&&cur)pick(cur.id,+b.dataset.y,cur.kind)});
 // career arc: one bar per season on tier bands, gaps for missing years
@@ -774,8 +781,7 @@ function exBar(){const k=X.kind,H=k==='H',t=X.tab;let h=`<div class="seg" id="ex
     h+=`<select id="f_st" aria-label="Split type">${opt('','All split types',X.st)}${opt('q','Quirky (reverse or two-faced)',X.st)}${opt('b:Strong','Strong (either hand)',X.st)}${opt('b:Extreme','Extreme (either hand)',X.st)}${STS.filter(s=>t==='seasons'||s!=='Two-faced').map(s=>opt(s,stLab(k,s),X.st)).join('')}</select>`;
     if(t==='seasons'){h+=`<select id="f_pos" aria-label="Position">${opt('','All positions',X.pos)}${(H?POSES:['SP','RP']).map(p=>opt(p,p==='RP'?'RP (incl. closers)':p,X.pos)).join('')}</select>`;h+=`<select id="f_dec" aria-label="Decade">${opt('','All years',X.dec)}${Array.from({length:16},(_,i)=>1870+i*10).reverse().map(d=>opt(String(d),d+'s',X.dec)).join('')}</select>`;
       h+=`<select id="f_sort" aria-label="Sort">${[['o','Best overall first'],['y','Newest first'],['up','Plays up most'],['dn','Plays down most'],['gap','Biggest split']].map(([v,l])=>opt(v,l,X.sort)).join('')}</select>`}
-    else{h+=`<select id="f_shape" aria-label="Arc">${opt('','All arcs',X.shape)}${SHAPES.map(s=>opt(s,s,X.shape)).join('')}</select>`;
-      h+=`<select id="f_sort" aria-label="Sort">${[['o','Best career first'],['peak','Best peak'],['n','Longest'],['gap','Biggest split']].map(([v,l])=>opt(v,l,X.sort)).join('')}</select>`}
+    else{h+=`<select id="f_sort" aria-label="Sort">${[['o','Best career first'],['peak','Best peak'],['n','Longest'],['gap','Biggest split']].map(([v,l])=>opt(v,l,X.sort)).join('')}</select>`}
     h+=`<label class="ck"><input type="checkbox" id="f_odd"${X.odd?' checked':''}> Oddballs only</label><input type="search" id="f_q" placeholder="Name" value="${esc(X.q)}" aria-label="Name">`}
   if(EX&&t==='types'){h+=`<div class="seg" id="exg"><button data-g="seasons" aria-pressed="${X.gsrc==='seasons'}">Seasons</button><button data-g="careers" aria-pressed="${X.gsrc==='careers'}">Careers</button></div>`;
     h+=`<div class="seg" id="exv"><button data-v="full" aria-pressed="${X.gview==='full'}">Every type</button><button data-v="seg" aria-pressed="${X.gview==='seg'}">Segments</button></div>`;
@@ -798,12 +804,12 @@ function exBody(){const box=$('exb');if(!EX){box.innerHTML='<p class="mut">Gradi
   const careers=X.tab==='careers',src=careers?EX.CR[k]:EX.L[k],rows=src.filter(r=>exMatch(r,careers));
   const key={o:r=>-r.o,y:r=>-r.y*1000-r.o,up:r=>-r.up,dn:r=>r.up,gap:r=>-(r.gap==null?-1:Math.abs(r.gap)),peak:r=>-r.peak,n:r=>-r.n*1000-r.o}[careers&&['y','up','dn'].includes(X.sort)||!careers&&['peak','n'].includes(X.sort)?'o':X.sort];
   rows.sort((a,b)=>key(a)-key(b));const show=rows.slice(0,X.n);
-  const head=careers?`<div class="xh"><span>Career</span><span>Player</span><span>Value type (best 7 seasons)</span><span>Split type</span><span>Arc</span></div>`:`<div class="xh"><span>Overall</span><span>Season</span><span>Value type</span><span>Split type</span><span>For its overall</span></div>`;
+  const head=careers?`<div class="xh"><span>Career</span><span>Player</span><span>Value type (best 7 seasons)</span><span>Split type</span><span>Seasons</span></div>`:`<div class="xh"><span>Overall</span><span>Season</span><span>Value type</span><span>Split type</span><span>For its overall</span></div>`;
   const row=r=>{const t=TIERS[tierIx(r.o)],odd=r.f?`<span class="odd" title="Oddball">ODD${r.f>1?' ×'+r.f:''}</span>`:'';
     return `<button class="xr" data-id="${esc(r.id)}"${careers?'':` data-y="${r.y}"`}><span class="xo" style="background:${t[3]};color:${t[4]}">${careers?Math.round(r.o):clampO(r.o)}</span>
      <span class="xn"><b>${esc(r.nm)}</b> <span>${careers?`${r.y0}–${r.y1} · peak ${Math.round(r.peak)} · body ${Math.round(r.body)}`:`${r.y} · ${r.ps}`}</span>${odd}</span>
      <span class="xv">${vtLab(k,r.c,r.d)}</span><span class="xs">${stLab(k,r.st)}${gapTxt(k,r)}</span>
-     <span class="xu ${careers?'':r.up>.0005?'up':r.up<-.0005?'dn':'eq'}">${careers?r.shape:(Math.abs(r.up)<.0005?'level':(r.up>0?'plays up ':'plays down ')+pts(r.up))}</span></button>`};
+     <span class="xu ${careers?'':r.up>.0005?'up':r.up<-.0005?'dn':'eq'}">${careers?`${r.n} · ${r.y0}–${String(r.y1).slice(2)}`:(Math.abs(r.up)<.0005?'level':(r.up>0?'plays up ':'plays down ')+pts(r.up))}</span></button>`};
   box.innerHTML=`<p class="small mut exn"><b style="color:var(--ink)">${rows.length.toLocaleString()}</b> of ${src.length.toLocaleString()} ${careers?(H?'hitter':'pitcher')+' careers':'full '+(H?'hitter':'pitcher')+' seasons'}${careers?'':' · short seasons are left out of the list'}</p>${head}${show.map(row).join('')}${rows.length>X.n?`<button class="alt" id="exmore">Show 100 more</button>`:''}`}
 const BANDS=['Even','Strong','Extreme','Quirky','No split data'];
 const bandOf=st=>st==='Reverse'||st==='Two-faced'?'Quirky':st.startsWith('Strong')?'Strong':st.startsWith('Extreme')?'Extreme':st;
@@ -840,7 +846,7 @@ function randomAt(target,kind){if(!D)return null;if(!POOL){POOL={H:[],P:[]};for(
   return hits.length?hits[Math.floor(Math.random()*hits.length)]:best}
 const clampO=v=>Math.max(40,Math.min(105,Math.round(+v||80)));
 // ---- finder: tier + position + type -> a list, or a random card from it ----
-const FAMS={H:['Power','BABIP','Avoid K','Eye','-'],P:['Stuff','pBABIP','Control','pHR','-']};
+const FAMS={H:['Power','BABIP','Avoid K','Eye','Glove','-'],P:['Stuff','pBABIP','Control','pHR','-']};
 const FF={tier:3,pos:'H*',fam:'',st:''};
 const fKind=()=>FF.pos==='P*'||FF.pos==='SP'||FF.pos==='RP'?'P':'H';
 const famLab=(k,f)=>f==='-'?'Even (no single carry)':CN[k][f][0];

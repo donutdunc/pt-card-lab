@@ -34,7 +34,16 @@ function hitCard(M,h,ov,m,t){const o={};
     const c=M.hit[side+':Contact'];o['Contact'+suf]=cl(c[0]+c[1]*o['BABIP'+suf]+c[2]*o['Avoid K'+suf])}
   const A=[1,...h.run,ov,m];for(const r of ['Speed','Stealing','Steal Rate','Baserunning'])o[r]=cl(dot(A,M.hit['run:'+r]));
   for(const p of POS){const sh=h.sh[p]||0;o['Pos Rating '+p]=sh>0?cl(dot([1,ov,m,sh],M.hit['def:'+p])):0}
+  // real fielding: each spot's rating moves off the overall-based estimate by 2.5 points per fielding run a season
+  if(h.fld){const prim=POS[+h.pos-2];for(const p of POS){if(!o['Pos Rating '+p])continue;const g=gloveAt(h.fld,p);if(!g)continue;const base=o['Pos Rating '+p];
+    o['Pos Rating '+p]=Math.max(1,Math.min(250,Math.round(base+GLOVE_PTS*g.r)));if(p===prim)o._glove={pos:p,v:o['Pos Rating '+p],t:base,...g}}}
   return fullScale(M,'H',o,h.short)}
+// fielding runs at one spot, per full season (1,300 innings), shrunk toward average by 300 innings of average play
+const GLOVE_PTS=2.5,GLOVE_REG=300,FULL_INN=1300;
+function gloveAt(f,p){const r=f[p]||(['LF','CF','RF'].includes(p)?f.OF:null);if(!r||r[1]<=0)return null;const k=FULL_INN/(r[1]+GLOVE_REG);
+  return {g:r[0],inn:r[1],r:(r[2]+r[3]+r[4]+r[5])*k,parts:[r[2]*k,r[3]*k,r[4]*k,r[5]*k],season:r[2]+r[3]+r[4]+r[5]}}
+// a run a season in the field is worth about 2.1 points of wOBA over 600 plate appearances (1.25 x 1,000 / 600)
+const RUN_WOBA=1.25/600;
 function pitMiscF(p,ov,m,y){const s=p.s;const ipgs=s.GS>0?s.IP/Math.max(1,s.GS):0,gsr=s.GS/Math.max(1,s.G),ipg=s.IP/Math.max(1,s.G);
   const has=(s.GO+s.AO)>0,gb=has?(s.GO+1)/(s.GO+s.AO+2):.5;return [1,ipgs,gsr*10,ipg,y<1950?1:0,ov,m,gb*100,has?1:0]}
 function pitStock(M,p,m){const s=p.s;const x=PS.map(k=>pdisp(s,p.l,k));const ipgs=s.GS>0?s.IP/Math.max(1,s.GS):0,gsr=s.GS/Math.max(1,s.G);
@@ -55,7 +64,7 @@ const SCALE_Q=+(typeof process!=='undefined'&&process.env&&process.env.SCALE_Q||
 const SCALE_KEYS={H:['Gap','Power','Eye','Avoid K','BABIP'],P:['Stuff','Control','pHR','pBABIP']}; // hitting and pitching ratings only: speed, running, stamina and hold keep their natural range
 function scaleOne(a,v){const [p50,top]=a;return v<=p50?v:p50+(250-p50)*(v-p50)/(top-p50)}
 function fullScale(M,side,o,short){if(!M.scale)return o;const S=M.scale[side];
-  for(const k in o){let v=o[k];if(!v)continue;if(S[k])v=scaleOne(S[k],v);o[k]=Math.max(1,Math.min(short&&S[k]?249:250,Math.round(v)))}return o}
+  for(const k in o){let v=o[k];if(!v||typeof v!=='number')continue;if(S[k])v=scaleOne(S[k],v);o[k]=Math.max(1,Math.min(short&&S[k]?249:250,Math.round(v)))}return o}
 // ---- season inputs (D = season database) ----
 function obj(keys,arr){const o={};keys.forEach((k,i)=>o[k]=arr[i]);return o}
 function runOf(c){const onb=Math.max(1,c.H-c['2B']-c['3B']-c.HR+c.BB+c.HBP);return [(c.SB+c.CS)/onb*100,(c.SB+1)/(c.SB+c.CS+2)*100,c['3B']/Math.max(1,c['2B']+c['3B'])*100]}
@@ -65,7 +74,7 @@ function hitIn(D,id,y){const r=D.bat[id+'|'+y];if(!r)return null;const c=obj(D.B
   for(const p of POS){const n=g[p]+(['LF','CF','RF'].includes(p)?g.OF:0);if(n>=10){sh[p]=n/Math.max(1,tot);games[p]=n}}
   const noSplit=!g.LF&&!g.CF&&!g.RF;let pos='10',bestg=9;
   POS.forEach((p,i)=>{const n=g[p]+(noSplit&&['LF','CF','RF'].includes(p)?g.OF/3+(p==='CF'?.1:0):0);if(n>bestg){bestg=n;pos=String(i+2)}});
-  const o={s,s0:s,sR:sp(r[1]),sL:sp(r[2]),rR:raw(r[1]),rL:raw(r[2]),l,run:runOf(c),sh,games,pos,c,team:r[4],y:+y,a:r[0]};
+  const o={s,s0:s,sR:sp(r[1]),sL:sp(r[2]),rR:raw(r[1]),rL:raw(r[2]),l,run:runOf(c),sh,games,pos,c,team:r[4],y:+y,a:r[0],fld:D.fld?D.fld[id+'|'+y]:null};
   // a short season's rates are blended with bench-level play up to a full workload, the same way it is graded,
   // so a cup of coffee cannot produce a godlike card; counts (c, a) and the raw split lines stay untouched
   const N=D._N||(D._N=seasonNorms(D)),full=fullPA(N,+y,r[4]);if(s.PA<full){o.short=true;const w=s.PA/full,b=hrates(obj(D.BC,benchH(D.lgb[y])));
@@ -95,8 +104,10 @@ function levelOf(M,grp,y,g){const lv=M.lv;if(!lv)return g;const e=lv[grp][y-lv.y
 function hitGrade(M,D,N,i){const full=fullPA(N,i.y,i.team),pa=i.s.PA;let c=i.c,s=i.s,run=i.run,fill=0;
   if(pa<full){const L=D.lgb[i.y],f=(full-pa)/(L[0]+L[5]+L[7]+L[8]+L[9]),B=benchH(L);c=obj(D.BC,i.a.map((v,j)=>v+B[j]*f));s=hrates(c);run=runOf(c);fill=1-pa/full}
   const x=HS.map(k=>Math.min(RCAP,sdisp(s,i.l,k)));
-  const raw=dot([1,...x,...x.map(v=>v*v/100),Math.log(s.PA),...run,...[2,3,4,5,6,7,8,9,10].map(k=>i.pos===String(k)?1:0),CLASS_MO],M.hit.stock);
-  return {raw,o:levelOf(M,'H',i.y,raw),fill,grp:'H'}}
+  let raw=dot([1,...x,...x.map(v=>v*v/100),Math.log(s.PA),...run,...[2,3,4,5,6,7,8,9,10].map(k=>i.pos===String(k)?1:0),CLASS_MO],M.hit.stock);
+  // fielding feeds the overall: fielding runs a season at his main spot, priced like the same runs at the plate (M.gloveOvr)
+  const g=i.fld&&M.gloveOvr?gloveAt(i.fld,POS[+i.pos-2]):null,glove=g?M.gloveOvr*g.r:0;raw+=glove;
+  return {raw,o:levelOf(M,'H',i.y,raw),fill,grp:'H',glove}}
 function pitGrade(M,D,N,i){const G=fullPA(N,i.y,i.team)/3.1,s0=i.s,gsr=s0.GS/Math.max(1,s0.G),full=G*(gsr+(1-gsr)/3);let c=i.c,fill=0;
   if(s0.IP<full){const L=obj(D.PC,D.lgp[i.y]),f=(full-s0.IP)*3/L.IPouts,k=full/s0.IP,B=benchP(L);c={...i.c};
     for(const key of ['IPouts','H','HR','BB','SO','HBP','BFP'])c[key]=i.c[key]+B[key]*f;c.BF=c.BFP;c.G=i.c.G*k;c.GS=i.c.GS*k;fill=1-s0.IP/full}
@@ -135,18 +146,21 @@ function arcOf(S){const n=S.length,g=S.map(s=>s.o);
   return {shape,sm,pk,pos,rise,fall,prime,path:[tierIx(g[0]),tierIx(Math.max(...g)),tierIx(g[n-1])]}}
 // ---- profile: where a card's value comes from, against the typical card at the same overall ----
 const HSKILL=['Power','Eye','Avoid K','BABIP','Gap'],PSKILL=['Stuff','Control','pHR','pBABIP'];
-// Above 99 every rating climbs so steeply that shape washes out, so a Perfect season's profile is read on its 99 card.
-const PROF_CAP=99,profOvr=o=>Math.max(40,Math.min(PROF_CAP,Math.round(o)));
+// a season's profile is read on its own card, up to the 105 ceiling
+const PROF_CAP=105,profOvr=o=>Math.max(40,Math.min(PROF_CAP,Math.round(o)));
 function refAt(M,side,o){const R=M.ref[side],K=R.o;const v=Math.max(K[0],Math.min(K[K.length-1],o));let i=0;while(i<K.length-2&&v>K[i+1])i++;const u=(v-K[i])/(K[i+1]-K[i]);const out={};for(const k in R)if(k!=='o')out[k]=R[k][i]+(R[k][i+1]-R[k][i])*u;return out}
 function hitProfile(M,c,o){const r=refAt(M,'H',o),a=HSKILL.map(k=>c[k]),b=HSKILL.map(k=>r[k]);const f=(z,sp)=>hside(z[0],z[1],z[2],z[3],z[4],sp),base=f(b,r.Speed);
-  return {skills:HSKILL,d:HSKILL.map((k,j)=>{const z=b.slice();z[j]=a[j];return f(z,r.Speed)-base}),vals:a,refv:b,
-    spd:{v:c.Speed,t:r.Speed,d:f(b,c.Speed)-base},total:f(a,c.Speed)-base,value:f(a,c.Speed),typical:base,speed:c.Speed-r.Speed,ref:r}}
+  const p={skills:HSKILL,d:HSKILL.map((k,j)=>{const z=b.slice();z[j]=a[j];return f(z,r.Speed)-base}),vals:a,refv:b,
+    spd:{v:c.Speed,t:r.Speed,d:f(b,c.Speed)-base},total:f(a,c.Speed)-base,value:f(a,c.Speed),typical:base,speed:c.Speed-r.Speed,ref:r};
+  p.bat=p.total;const g=c._glove;if(g){const pts=(g.r-(r.gloveRuns||0))*RUN_WOBA; // against the typical glove at this overall
+   p.skills=[...HSKILL,'Glove'];p.d=[...p.d,pts];p.vals=[...a,g.v];p.refv=[...b,g.t];p.total+=pts;p.glove=g}
+  return p}
 function pitProfile(M,c,o){const r=refAt(M,'P',o),a=PSKILL.map(k=>c[k]),b=PSKILL.map(k=>r[k]);const f=z=>pside(z[0],z[1],z[2],z[3]),base=f(b);
   return {skills:PSKILL,d:PSKILL.map((k,j)=>{const z=b.slice();z[j]=a[j];return base-f(z)}),vals:a,refv:b,
     sta:{v:c.Stamina,t:r.Stamina},total:base-f(a),value:f(a),typical:base,stamina:c.Stamina-r.Stamina,ref:r}}
 // carry = the biggest plus, drag = the biggest minus, each at least PROF_T of wOBA (hitters .010, pitchers .005)
 const PROF_T={H:.010,P:.005};
-function profileTag(p){const T=PROF_T[p.skills===HSKILL?'H':'P'];let hi=-1,lo=-1;p.d.forEach((v,j)=>{if(v>=T&&(hi<0||v>p.d[hi]))hi=j;if(v<=-T&&(lo<0||v<p.d[lo]))lo=j});
+function profileTag(p){const T=PROF_T[p.skills.includes('Power')?'H':'P'];let hi=-1,lo=-1;p.d.forEach((v,j)=>{if(v>=T&&(hi<0||v>p.d[hi]))hi=j;if(v<=-T&&(lo<0||v<p.d[lo]))lo=j});
   const ups=p.d.filter(v=>v>=T).length,downs=p.d.filter(v=>v<=-T).length;return {carry:hi<0?null:p.skills[hi],drag:lo<0?null:p.skills[lo],ups,downs}}
 // ---- split type: how lopsided a card is by opponent hand ----
 // gap is in wOBA, positive = better against right-handed opponents (RHP for a hitter, RHB for a pitcher).
@@ -159,4 +173,4 @@ function splitType(M,side,hand,card,o){const H=side==='H',v=H?hval(card):pval(ca
   const sp=suf=>{const c={Speed:card.Speed};for(const k of sk)c[k]=card[k+suf];return (H?hitProfile(M,c,o):pitProfile(M,c,o)).d},dr=sp(' vR'),dl=sp(' vL'),T=TWO_T[side];
   const two=sk.some((k,j)=>(dr[j]>=T&&dl[j]<=-T)||(dl[j]>=T&&dr[j]<=-T)); // a strength against one hand is a hole against the other
   return {t:splitClass(side,hand,gap,two),gap}}
-if(typeof module!=='undefined')module.exports={SCALE_Q,END_MO,fullScale,SCALE_KEYS,hitCard,pitCard,hitStock,pitStock,hval,pval,hside,pside,hrates,prates,sdisp,pdisp,obj,hitIn,pitIn,seasonNorms,fullPA,hitGrade,pitGrade,levelOf,careerOf,arcOf,refAt,hitProfile,pitProfile,profileTag,tierIx,TIER_NAMES,HSKILL,PSKILL,CLASS_MO,PROF_T,PROF_CAP,profOvr,splitType,splitClass,SPLIT_T};
+if(typeof module!=='undefined')module.exports={gloveAt,RUN_WOBA,SCALE_Q,END_MO,fullScale,SCALE_KEYS,hitCard,pitCard,hitStock,pitStock,hval,pval,hside,pside,hrates,prates,sdisp,pdisp,obj,hitIn,pitIn,seasonNorms,fullPA,hitGrade,pitGrade,levelOf,careerOf,arcOf,refAt,hitProfile,pitProfile,profileTag,tierIx,TIER_NAMES,HSKILL,PSKILL,CLASS_MO,PROF_T,PROF_CAP,profOvr,splitType,splitClass,SPLIT_T};

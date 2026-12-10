@@ -25,7 +25,7 @@ Each season's rates (K, BB, HR, BABIP, extra-base hits) are compared with that y
 - **Release months.** Cards release in March 2026 (the default) and creep up month by month to March 2027, the final month, where ratings top out.
 - **Full 1–250 scale.** Each hitting and pitching rating (not speed, running, stamina or hold) is stretched (or squeezed) evenly above its median so that 250 belongs to the best full season ever at that rating and split: about 19 cards in all reach it by March 2027. Short seasons are blended toward bench level, like their grade, and top out at 249. Contact and Movement are not shown: they are derived ratings, carried by BABIP and Avoid K for hitters and by pHR and pBABIP for pitchers.
 
-Fielding quality is not in the data, so glove-first players grade on the bat alone.
+- **Fielding.** `tools/fielding.py` turns the Lahman Fielding and FieldingOFsplit tables into fielding runs per season and position (range, hands, arm, double plays) against the league at that spot, scaled to realistic spreads. They set each spot's defense rating and add a Glove row to the profile. Rebuild with `python3 tools/fielding.py Fielding.csv FieldingOFsplit.csv`.
 
 Unofficial fan tool. Not affiliated with or endorsed by Out of the Park Developments.
 
