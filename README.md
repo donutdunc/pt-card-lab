@@ -22,6 +22,9 @@ Each season's rates (K, BB, HR, BABIP, extra-base hits) are compared with that y
 
 - **Value type and split type.** The value type is the carry and drag pair ("Power · strikeouts"). The split type is the card's gap by opponent hand: Even, Strong or Extreme vs RHP/LHP, Reverse (against the player's own hand) or Two-faced (a strength against one hand is a hole against the other). The Seasons, Careers and Types tabs list and count them; an oddball has a quirky split, a rare value type or a lopsided profile.
 
+- **Release months.** Cards release in March 2026 (the default) and creep up month by month to March 2027, the final month, where ratings top out.
+- **Full 1–250 scale.** Each hitting and pitching rating (not speed, running, stamina or hold) is stretched (or squeezed) evenly above its median so that 250 belongs to the best full season ever at that rating and split: about 19 cards in all reach it by March 2027. Short seasons are blended toward bench level, like their grade, and top out at 249. Contact and Movement are not shown: they are derived ratings, carried by BABIP and Avoid K for hitters and by pHR and pBABIP for pitchers.
+
 Fielding quality is not in the data, so glove-first players grade on the bat alone.
 
 Unofficial fan tool. Not affiliated with or endorsed by Out of the Park Developments.

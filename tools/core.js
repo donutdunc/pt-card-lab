@@ -13,7 +13,7 @@ const d2i=d=>d<=80?5*d:d<=100?3*d+160:d<=120?2*d+260:d+380;
 const sdisp=(s,l,k)=>i2d(Math.max(1,inv(s[k]/l[k]*BASE[k],TB[k])));
 const pdisp=(s,l,k)=>i2d(Math.max(1,inv(s[k]/l[k]*PBASE[k],PTB[k])));
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
-const cl=v=>Math.min(250,Math.max(1,Math.round(v)));
+const cl=v=>Math.max(1,Math.round(v)); // the top is capped later, by fullScale
 function hrates(c){ // c: {AB,H,2B,3B,HR,BB,SO,HBP,SF,SH}
   const PA=c.AB+c.BB+c.HBP+c.SF+(c.SH||0);if(PA<=0)return null;const bip=c.AB-c.SO-c.HR+c.SF;
   return {PA,AVG:c.H/Math.max(1,c.AB),K:c.SO/PA,BB:(c.BB+c.HBP)/PA,HR:c.HR/PA,XB:(c['2B']+c['3B'])/Math.max(1,c.H-c.HR),BABIP:(c.H-c.HR)/Math.max(1,bip)}}
@@ -34,7 +34,7 @@ function hitCard(M,h,ov,m,t){const o={};
     const c=M.hit[side+':Contact'];o['Contact'+suf]=cl(c[0]+c[1]*o['BABIP'+suf]+c[2]*o['Avoid K'+suf])}
   const A=[1,...h.run,ov,m];for(const r of ['Speed','Stealing','Steal Rate','Baserunning'])o[r]=cl(dot(A,M.hit['run:'+r]));
   for(const p of POS){const sh=h.sh[p]||0;o['Pos Rating '+p]=sh>0?cl(dot([1,ov,m,sh],M.hit['def:'+p])):0}
-  return o}
+  return fullScale(M,'H',o,h.short)}
 function pitMiscF(p,ov,m,y){const s=p.s;const ipgs=s.GS>0?s.IP/Math.max(1,s.GS):0,gsr=s.GS/Math.max(1,s.G),ipg=s.IP/Math.max(1,s.G);
   const has=(s.GO+s.AO)>0,gb=has?(s.GO+1)/(s.GO+s.AO+2):.5;return [1,ipgs,gsr*10,ipg,y<1950?1:0,ov,m,gb*100,has?1:0]}
 function pitStock(M,p,m){const s=p.s;const x=PS.map(k=>pdisp(s,p.l,k));const ipgs=s.GS>0?s.IP/Math.max(1,s.GS):0,gsr=s.GS/Math.max(1,s.G);
@@ -45,7 +45,17 @@ function pitCard(M,p,ov,m,t){const o={};
     for(const r of ['Stuff','Control','pHR','pBABIP'])o[r+suf]=cl(dot(A,M.pit[side+':'+r]));
     const c=M.pit[side+':Movement'];o['Movement'+suf]=cl(c[0]+c[1]*o['pHR'+suf]+c[2]*o['pBABIP'+suf])}
   const A=pitMiscF(p,ov,m,p.y);o.Stamina=cl(dot(A,M.pit['misc:Stamina']));o.Hold=cl(dot(A,M.pit['misc:Hold']));
-  return o}
+  return fullScale(M,'P',o,p.short)}
+// Every rating uses the whole 1-250 scale: above its median, a stat is stretched (or squeezed) evenly so that
+// 250, the godlike number, belongs to the best full season ever at that rating and split (SCALE_Q=1): about
+// 19 cards in all by March 2027. A short season tops out at 249.
+// Anchors per stat [median, the SCALE_Q quantile] come from full seasons at the final month, March 2027,
+// so ratings reach the top of the scale then and sit lower at release, March 2026 (tools/level.js writes M.scale).
+const SCALE_Q=+(typeof process!=='undefined'&&process.env&&process.env.SCALE_Q||1);
+const SCALE_KEYS={H:['Gap','Power','Eye','Avoid K','BABIP'],P:['Stuff','Control','pHR','pBABIP']}; // hitting and pitching ratings only: speed, running, stamina and hold keep their natural range
+function scaleOne(a,v){const [p50,top]=a;return v<=p50?v:p50+(250-p50)*(v-p50)/(top-p50)}
+function fullScale(M,side,o,short){if(!M.scale)return o;const S=M.scale[side];
+  for(const k in o){let v=o[k];if(!v)continue;if(S[k])v=scaleOne(S[k],v);o[k]=Math.max(1,Math.min(short&&S[k]?249:250,Math.round(v)))}return o}
 // ---- season inputs (D = season database) ----
 function obj(keys,arr){const o={};keys.forEach((k,i)=>o[k]=arr[i]);return o}
 function runOf(c){const onb=Math.max(1,c.H-c['2B']-c['3B']-c.HR+c.BB+c.HBP);return [(c.SB+c.CS)/onb*100,(c.SB+1)/(c.SB+c.CS+2)*100,c['3B']/Math.max(1,c['2B']+c['3B'])*100]}
@@ -55,15 +65,25 @@ function hitIn(D,id,y){const r=D.bat[id+'|'+y];if(!r)return null;const c=obj(D.B
   for(const p of POS){const n=g[p]+(['LF','CF','RF'].includes(p)?g.OF:0);if(n>=10){sh[p]=n/Math.max(1,tot);games[p]=n}}
   const noSplit=!g.LF&&!g.CF&&!g.RF;let pos='10',bestg=9;
   POS.forEach((p,i)=>{const n=g[p]+(noSplit&&['LF','CF','RF'].includes(p)?g.OF/3+(p==='CF'?.1:0):0);if(n>bestg){bestg=n;pos=String(i+2)}});
-  return {s,sR:sp(r[1]),sL:sp(r[2]),rR:raw(r[1]),rL:raw(r[2]),l,run:runOf(c),sh,games,pos,c,team:r[4],y:+y,a:r[0]}}
+  const o={s,s0:s,sR:sp(r[1]),sL:sp(r[2]),rR:raw(r[1]),rL:raw(r[2]),l,run:runOf(c),sh,games,pos,c,team:r[4],y:+y,a:r[0]};
+  // a short season's rates are blended with bench-level play up to a full workload, the same way it is graded,
+  // so a cup of coffee cannot produce a godlike card; counts (c, a) and the raw split lines stay untouched
+  const N=D._N||(D._N=seasonNorms(D)),full=fullPA(N,+y,r[4]);if(s.PA<full){o.short=true;const w=s.PA/full,b=hrates(obj(D.BC,benchH(D.lgb[y])));
+    const mix=x=>{if(!x)return x;const z={...x};for(const k of ['HR','BB','K','BABIP','XB','AVG','OBP','SLG'])if(typeof x[k]==='number'&&typeof b[k]==='number')z[k]=w*x[k]+(1-w)*b[k];return z};
+    o.s=mix(s);o.sR=mix(o.sR);o.sL=mix(o.sL)}
+  return o}
 function pitIn(D,id,y){const r=D.pit[id+'|'+y];if(!r)return null;const c=obj(D.PC,r[0]);c.BF=c.BFP;const s=prates(c);if(!s)return null;const lc=obj(D.PC,D.lgp[y]);lc.BF=lc.BFP;const l=prates(lc);
   const raw=a=>a?prates(obj(D.PSC,a)):null,sp=a=>{const x=raw(a);return x&&x.BF>=60?x:null};
-  const role=s.GS/Math.max(1,s.G)>=.5?'SP':(c.SV>=10?'CL':'RP');return {s,sR:sp(r[1]),sL:sp(r[2]),rR:raw(r[1]),rL:raw(r[2]),l,y:+y,c,team:r[3],role}}
+  const role=s.GS/Math.max(1,s.G)>=.5?'SP':(c.SV>=10?'CL':'RP');const o={s,s0:s,sR:sp(r[1]),sL:sp(r[2]),rR:raw(r[1]),rL:raw(r[2]),l,y:+y,c,team:r[3],role};
+  const N=D._N||(D._N=seasonNorms(D)),G=fullPA(N,+y,r[3])/3.1,gsr=s.GS/Math.max(1,s.G),full=G*(gsr+(1-gsr)/3);
+  if(s.IP<full){o.short=true;const w=s.IP/full,L=obj(D.PC,D.lgp[y]);L.BF=L.BFP;const bp=benchP(L);bp.BF=bp.BFP;const b=prates(bp);
+    const mix=x=>{if(!x)return x;const z={...x};for(const k of ['K','BB','HR','BABIP'])z[k]=w*x[k]+(1-w)*b[k];return z};o.s=mix(s);o.sR=mix(o.sR);o.sL=mix(o.sL)}
+  return o}
 // ---- season grade: stock overall on a full-season basis, levelled by era and role ----
 // 1. A short season is filled out to a full workload with bench-level play.
 // 2. Inputs are capped at the 250 rating ceiling so extreme seasons cannot bend back down.
 // 3. The result is re-centred on its own era and role (M.lv), so a tier means the same thing in 1885 and 2025.
-const CLASS_MO=9,RCAP=250,FILL_H=.8,FILL_P=.85;
+const CLASS_MO=0,END_MO=12,RCAP=250,FILL_H=.8,FILL_P=.85;
 const lgGroup=t=>t==='NEL'?'NEL':t==='LAT'?'LAT':'MLB';
 function seasonNorms(D){const by={};for(const k in D.bat){const r=D.bat[k],c=r[0];(by[k.split('|')[1]+lgGroup(r[4])]??=[]).push(c[0]+c[5]+c[7]+c[8]+c[9])}
   const N={};for(const k in by){const a=by[k].sort((x,y)=>x-y);N[k]={n:a.length,q:.76*a[Math.floor(.95*(a.length-1))]}}return N}
@@ -139,4 +159,4 @@ function splitType(M,side,hand,card,o){const H=side==='H',v=H?hval(card):pval(ca
   const sp=suf=>{const c={Speed:card.Speed};for(const k of sk)c[k]=card[k+suf];return (H?hitProfile(M,c,o):pitProfile(M,c,o)).d},dr=sp(' vR'),dl=sp(' vL'),T=TWO_T[side];
   const two=sk.some((k,j)=>(dr[j]>=T&&dl[j]<=-T)||(dl[j]>=T&&dr[j]<=-T)); // a strength against one hand is a hole against the other
   return {t:splitClass(side,hand,gap,two),gap}}
-if(typeof module!=='undefined')module.exports={hitCard,pitCard,hitStock,pitStock,hval,pval,hside,pside,hrates,prates,sdisp,pdisp,obj,hitIn,pitIn,seasonNorms,fullPA,hitGrade,pitGrade,levelOf,careerOf,arcOf,refAt,hitProfile,pitProfile,profileTag,tierIx,TIER_NAMES,HSKILL,PSKILL,CLASS_MO,PROF_T,PROF_CAP,profOvr,splitType,splitClass,SPLIT_T};
+if(typeof module!=='undefined')module.exports={SCALE_Q,END_MO,fullScale,SCALE_KEYS,hitCard,pitCard,hitStock,pitStock,hval,pval,hside,pside,hrates,prates,sdisp,pdisp,obj,hitIn,pitIn,seasonNorms,fullPA,hitGrade,pitGrade,levelOf,careerOf,arcOf,refAt,hitProfile,pitProfile,profileTag,tierIx,TIER_NAMES,HSKILL,PSKILL,CLASS_MO,PROF_T,PROF_CAP,profOvr,splitType,splitClass,SPLIT_T};
