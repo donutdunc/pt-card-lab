@@ -174,3 +174,18 @@ function splitType(M,side,hand,card,o){const H=side==='H',v=H?hval(card):pval(ca
   const two=sk.some((k,j)=>(dr[j]>=T&&dl[j]<=-T)||(dl[j]>=T&&dr[j]<=-T)); // a strength against one hand is a hole against the other
   return {t:splitClass(side,hand,gap,two),gap}}
 if(typeof module!=='undefined')module.exports={gloveAt,RUN_WOBA,SCALE_Q,END_MO,fullScale,SCALE_KEYS,hitCard,pitCard,hitStock,pitStock,hval,pval,hside,pside,hrates,prates,sdisp,pdisp,obj,hitIn,pitIn,seasonNorms,fullPA,hitGrade,pitGrade,levelOf,careerOf,arcOf,refAt,hitProfile,pitProfile,profileTag,tierIx,TIER_NAMES,HSKILL,PSKILL,CLASS_MO,PROF_T,PROF_CAP,profOvr,splitType,splitClass,SPLIT_T};
+// Rebuild the database object from the packed file written by tools/pack.py (lossless; same shape as the old data.json)
+function unpackData(P){if(P.v!==2)return P;const D={...P.meta,lgb:P.lgb,lgp:P.lgp},ids=P.ids,T=P.teams;
+  const row=(C,i)=>C.map(c=>c[i]),undelta=a=>{const o=new Array(a.length);let v=0;for(let i=0;i<a.length;i++)o[i]=v+=a[i];return o};
+  D.people={};{const q=P.people;let j=0;for(let i=0;i<ids.length;i++)if(q.has[i]){D.people[ids[i]]=[q.name[j],q.hand[2*j],q.hand[2*j+1],new Array(12).fill(0)];j++}
+    for(const r of q.pt)D.people[ids[r[0]]][3]=r.slice(1)}
+  const side=(o,cn,sn,pos)=>{const out={},sk=sn.map(k=>k==='BF'?'BFP':k).map(k=>cn.indexOf(k));let a=0,b=0,c=0;
+    for(let i=0;i<o.p.length;i++){const t=row(o.c,i),f=o.s[i];let R=0,L=0;
+      if(f&1)R=row(o.R,a++);if(f===2)L=row(o.L,b++);else if(f===3){const z=row(o.Lr,c++);L=sk.map((x,j)=>t[x]-R[j]-z[j])}
+      out[ids[o.p[i]]+'|'+o.y[i]]=pos?[t,R,L,row(o.pos,i),T[o.team[i]]]:[t,R,L,T[o.team[i]]]}
+    return out};
+  D.bat=side(P.bat,D.BC,D.SC,true);D.pit=side(P.pit,D.PC,D.PSC,false);
+  if(P.fld){const f=P.fld,p=undelta(f.p),y=undelta(f.y);D.fld={};
+    for(let i=0;i<p.length;i++){const k=ids[p[i]]+'|'+y[i],r=row(f.c,i);(D.fld[k]??={})[D.FP[f.pos[i]]]=[r[0],r[1],r[2]/10,r[3]/10,r[4]/10,r[5]/10]}}
+  return D}
+if(typeof module!=='undefined')module.exports.unpackData=unpackData;

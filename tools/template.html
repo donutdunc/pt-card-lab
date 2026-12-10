@@ -428,11 +428,18 @@ const f3=x=>x.toFixed(3).replace(/^0/,''),pc=x=>(x*100).toFixed(1)+'%';
 let D=null,IDX=[],cur=null,st={ovr:80,mo:0,type:'7',stock:80};
 const tierOf=o=>TIERS.find(t=>o>=t[1]&&o<=t[2])||(o<40?TIERS[0]:TIERS[5]);
 async function load(){
-  try{const r=await fetch('data.json');const len=+r.headers.get('content-length')||0;const rd=r.body.getReader();let got=0,parts=[];
+  // The database file is named after its contents (tools/pack.py), so a copy kept in the browser's cache is always
+  // current: return visits load it with no download. Old copies are dropped. If the cache is unavailable, just fetch.
+  const url='__DATA__';let cache=null,r=null;
+  try{cache=await caches.open('pt-card-lab');r=await cache.match(url);
+    if(r)$('status').textContent='Loading the season database from this device…';
+    for(const q of await cache.keys())if(!q.url.endsWith('/'+url))cache.delete(q)}catch(e){cache=null}
+  try{if(!r){r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);if(cache)try{await cache.put(url,r.clone())}catch(e){}}
+    const len=+r.headers.get('content-length')||0;const rd=r.body.getReader();let got=0,parts=[];
     for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('status').textContent=`Loading the season database… ${(got/1e6).toFixed(1)} MB`+(len?` of ${(len/1e6).toFixed(1)} MB`:'')}
     const buf=new Blob(parts);const head=new Uint8Array(await buf.slice(0,2).arrayBuffer());
     const txt=(head[0]===0x1f&&head[1]===0x8b)?await new Response(buf.stream().pipeThrough(new DecompressionStream('gzip'))).text():await buf.text();
-    D=JSON.parse(txt);
+    D=unpackData(JSON.parse(txt));
   }catch(e){$('status').textContent='The season database could not load ('+e.message+').';return}
   const yrs={};for(const k of [...Object.keys(D.bat),...Object.keys(D.pit)]){const [i,y]=k.split('|');(yrs[i]??=new Set()).add(+y)}
   IDX=Object.entries(D.people).map(([id,p])=>({id,name:p[0],n:p[0].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''),yrs:[...(yrs[id]||[])].sort((a,b)=>a-b)})).filter(p=>p.yrs.length);

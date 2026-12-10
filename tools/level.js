@@ -1,7 +1,7 @@
 // Rebuild the era/role levelling table (model.lv) and the typical-card reference (model.ref).
 // Run from the repo root after any change to the stock fit or the season data:  node tools/level.js
 const fs=require('fs');const C=require('./core.js');
-const M=JSON.parse(fs.readFileSync('tools/model.json'));const D=JSON.parse(fs.readFileSync('data.json'));
+const M=JSON.parse(fs.readFileSync('tools/model.json'));const D=C.unpackData(JSON.parse(fs.readFileSync(fs.readdirSync('.').find(n=>/^data-[0-9a-f]+\.json$/.test(n)))));
 delete M.lv;delete M.ref;delete M.scale;delete M.gloveOvr;const N=C.seasonNorms(D);const W=5,Y0=1871,Y1=2025;
 // 1. unlevelled grades of every season
 const S=[];for(const k in D.bat){const [id,y]=k.split('|');const i=C.hitIn(D,id,+y);if(i)S.push({id,y:+y,side:'H',i,...C.hitGrade(M,D,N,i)})}

@@ -589,6 +589,21 @@ function splitType(M,side,hand,card,o){const H=side==='H',v=H?hval(card):pval(ca
   const two=sk.some((k,j)=>(dr[j]>=T&&dl[j]<=-T)||(dl[j]>=T&&dr[j]<=-T)); // a strength against one hand is a hole against the other
   return {t:splitClass(side,hand,gap,two),gap}}
 if(typeof module!=='undefined')module.exports={gloveAt,RUN_WOBA,SCALE_Q,END_MO,fullScale,SCALE_KEYS,hitCard,pitCard,hitStock,pitStock,hval,pval,hside,pside,hrates,prates,sdisp,pdisp,obj,hitIn,pitIn,seasonNorms,fullPA,hitGrade,pitGrade,levelOf,careerOf,arcOf,refAt,hitProfile,pitProfile,profileTag,tierIx,TIER_NAMES,HSKILL,PSKILL,CLASS_MO,PROF_T,PROF_CAP,profOvr,splitType,splitClass,SPLIT_T};
+// Rebuild the database object from the packed file written by tools/pack.py (lossless; same shape as the old data.json)
+function unpackData(P){if(P.v!==2)return P;const D={...P.meta,lgb:P.lgb,lgp:P.lgp},ids=P.ids,T=P.teams;
+  const row=(C,i)=>C.map(c=>c[i]),undelta=a=>{const o=new Array(a.length);let v=0;for(let i=0;i<a.length;i++)o[i]=v+=a[i];return o};
+  D.people={};{const q=P.people;let j=0;for(let i=0;i<ids.length;i++)if(q.has[i]){D.people[ids[i]]=[q.name[j],q.hand[2*j],q.hand[2*j+1],new Array(12).fill(0)];j++}
+    for(const r of q.pt)D.people[ids[r[0]]][3]=r.slice(1)}
+  const side=(o,cn,sn,pos)=>{const out={},sk=sn.map(k=>k==='BF'?'BFP':k).map(k=>cn.indexOf(k));let a=0,b=0,c=0;
+    for(let i=0;i<o.p.length;i++){const t=row(o.c,i),f=o.s[i];let R=0,L=0;
+      if(f&1)R=row(o.R,a++);if(f===2)L=row(o.L,b++);else if(f===3){const z=row(o.Lr,c++);L=sk.map((x,j)=>t[x]-R[j]-z[j])}
+      out[ids[o.p[i]]+'|'+o.y[i]]=pos?[t,R,L,row(o.pos,i),T[o.team[i]]]:[t,R,L,T[o.team[i]]]}
+    return out};
+  D.bat=side(P.bat,D.BC,D.SC,true);D.pit=side(P.pit,D.PC,D.PSC,false);
+  if(P.fld){const f=P.fld,p=undelta(f.p),y=undelta(f.y);D.fld={};
+    for(let i=0;i<p.length;i++){const k=ids[p[i]]+'|'+y[i],r=row(f.c,i);(D.fld[k]??={})[D.FP[f.pos[i]]]=[r[0],r[1],r[2]/10,r[3]/10,r[4]/10,r[5]/10]}}
+  return D}
+if(typeof module!=='undefined')module.exports.unpackData=unpackData;
 
 </script>
 <script>
@@ -604,11 +619,18 @@ const f3=x=>x.toFixed(3).replace(/^0/,''),pc=x=>(x*100).toFixed(1)+'%';
 let D=null,IDX=[],cur=null,st={ovr:80,mo:0,type:'7',stock:80};
 const tierOf=o=>TIERS.find(t=>o>=t[1]&&o<=t[2])||(o<40?TIERS[0]:TIERS[5]);
 async function load(){
-  try{const r=await fetch('data.json');const len=+r.headers.get('content-length')||0;const rd=r.body.getReader();let got=0,parts=[];
+  // The database file is named after its contents (tools/pack.py), so a copy kept in the browser's cache is always
+  // current: return visits load it with no download. Old copies are dropped. If the cache is unavailable, just fetch.
+  const url='data-2289ffd444.json';let cache=null,r=null;
+  try{cache=await caches.open('pt-card-lab');r=await cache.match(url);
+    if(r)$('status').textContent='Loading the season database from this device…';
+    for(const q of await cache.keys())if(!q.url.endsWith('/'+url))cache.delete(q)}catch(e){cache=null}
+  try{if(!r){r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);if(cache)try{await cache.put(url,r.clone())}catch(e){}}
+    const len=+r.headers.get('content-length')||0;const rd=r.body.getReader();let got=0,parts=[];
     for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('status').textContent=`Loading the season database… ${(got/1e6).toFixed(1)} MB`+(len?` of ${(len/1e6).toFixed(1)} MB`:'')}
     const buf=new Blob(parts);const head=new Uint8Array(await buf.slice(0,2).arrayBuffer());
     const txt=(head[0]===0x1f&&head[1]===0x8b)?await new Response(buf.stream().pipeThrough(new DecompressionStream('gzip'))).text():await buf.text();
-    D=JSON.parse(txt);
+    D=unpackData(JSON.parse(txt));
   }catch(e){$('status').textContent='The season database could not load ('+e.message+').';return}
   const yrs={};for(const k of [...Object.keys(D.bat),...Object.keys(D.pit)]){const [i,y]=k.split('|');(yrs[i]??=new Set()).add(+y)}
   IDX=Object.entries(D.people).map(([id,p])=>({id,name:p[0],n:p[0].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''),yrs:[...(yrs[id]||[])].sort((a,b)=>a-b)})).filter(p=>p.yrs.length);
