@@ -33,14 +33,14 @@ button,select,input{font:inherit;color:inherit}
 .ftier{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .ftier button{min-height:44px;border-radius:10px;border:3px solid transparent;font-family:"Barlow Condensed",Inter,sans-serif;font-weight:800;font-size:17px;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;opacity:.55;padding:0 2px}
 .ftier button[aria-pressed=true]{opacity:1;border-color:var(--ink);box-shadow:0 3px 10px #0003}
-.fsel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fsel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#fTier{font-weight:800;text-transform:uppercase;letter-spacing:.04em}
 .fsel label{display:grid;gap:2px}.fsel label span{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .fsel select{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 8px;font-size:15px;font-weight:600;width:100%}
-.fgo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:8px}
+.fgo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:2px}.fgo .go,.fgo .lst{min-height:44px;font-size:19px;padding:0 10px}
 .lst{border:2px solid var(--ink);background:var(--bg);border-radius:12px;min-height:54px;font-family:"Barlow Condensed",Inter,sans-serif;font-weight:800;font-size:22px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 .lst b{font-family:Inter,sans-serif;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--mut);margin-left:4px}
 .go:disabled,.lst:disabled{opacity:.45;cursor:default}
-@media(max-width:560px){.ftier{grid-template-columns:repeat(3,minmax(0,1fr))}.ftier button{font-size:15px;min-height:38px}.fgo{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}.fgo .go{font-size:18px;padding:0 8px;white-space:nowrap;letter-spacing:.03em}.lst{font-size:18px}.fsel{gap:6px}.fsel select{font-size:14px;padding:0 6px;height:42px}}
+@media(max-width:560px){.fsel{grid-template-columns:repeat(2,minmax(0,1fr))}.fgo .go,.fgo .lst{font-size:17px;min-height:42px;white-space:nowrap;letter-spacing:.03em}.fsel{gap:6px}.fsel select{font-size:14px;padding:0 6px;height:42px}}
 
 .seg2{display:flex;background:var(--panel);border-radius:12px;padding:4px;gap:4px}
 .seg2 button{flex:1;border:0;background:none;border-radius:9px;padding:0 16px;min-height:46px;font-weight:600;font-size:15px;color:var(--mut);cursor:pointer}
@@ -57,8 +57,8 @@ button,select,input{font:inherit;color:inherit}
 @keyframes goshine{60%,100%{transform:translateX(100%)}}
 .go.busy span{opacity:.6}
 .status{font-size:12px;margin-top:6px}
-.find{margin-top:6px}.find summary{font-size:13px;color:var(--mut);min-height:32px;cursor:pointer}
-.srch{display:grid;position:relative;max-width:520px}.srch input{height:40px;border:2px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg)}
+.find{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.flab{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+.srch{display:grid;position:relative;max-width:520px}.srch input{height:44px;border:2px solid var(--line);border-radius:10px;padding:0 12px 0 38px;font-size:16px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px center}
 .res{position:absolute;top:44px;left:0;right:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #0003;z-index:5;max-height:320px;overflow:auto;display:none}
 .res button{display:flex;justify-content:space-between;width:100%;text-align:left;border:0;background:none;padding:11px 14px;min-height:44px;cursor:pointer;gap:10px}
 .res button:hover,.res button:focus{background:var(--panel)}
@@ -84,10 +84,10 @@ button,select,input{font:inherit;color:inherit}
 .rp.rev i[data-b]{animation:grow .6s 1.2s cubic-bezier(.2,1,.4,1) both;transform-origin:left}@keyframes grow{from{transform:scaleX(0)}}
 </style>
 <header class="band top"><div class="wrap">
- <div class="hero"><h1>PT Card Lab</h1><p class="tag">Find a card from any season since 1871.</p></div>
+ <div class="hero"><h1>PT Card Lab</h1></div>
  <div class="fd" id="fd">
-  <div class="ftier" id="fTier" role="group" aria-label="Tier"></div>
   <div class="fsel">
+   <label><span>Tier</span><select id="fTier"></select></label>
    <label><span>Position</span><select id="fPos"></select></label>
    <label><span>Profile</span><select id="fFam"></select></label>
    <label><span>Splits</span><select id="fSt"></select></label>
@@ -95,10 +95,10 @@ button,select,input{font:inherit;color:inherit}
   <div class="fgo"><button id="fList" class="lst">List <b id="fCount"></b></button><button id="genBtn" class="go"><span>Random</span></button></div>
  </div>
  <div class="status mut" id="status">Loading the season database…</div>
- <details class="find"><summary>Or find a specific player</summary>
-  <div class="srch"><input id="q" type="search" placeholder="Search a player" autocomplete="off" aria-label="Search player"><div class="res" id="res" role="listbox"></div></div>
+ <div class="find">
+  <div class="srch"><input id="q" type="search" placeholder="Search any player, e.g. Hank Aaron" autocomplete="off" aria-label="Search player"><div class="res" id="res" role="listbox"></div></div>
   <div class="years" id="years"></div><select id="kind" hidden><option value="H">H</option><option value="P">P</option></select>
- </details>
+ </div>
 </div></header>
 
 <style>
@@ -296,7 +296,7 @@ input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--tier)}
 .sub{font-size:12px;color:var(--mut);display:block;font-weight:400}
 </style>
 <main class="band" style="padding-top:10px"><div class="wrap bench">
- <div class="cardbox"><div class="vc" id="pt"><div class="foot">Loading…</div></div><div class="under" id="under"></div></div>
+ <div class="cardbox"><div class="vc" id="pt"><div class="foot">Loading…</div></div></div>
  <div class="rp qp" id="qp"></div>
  <div class="cells line" id="line"></div>
 </div>
@@ -377,13 +377,8 @@ input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--tier)}
 <div class="wrap" style="margin-top:12px"><div class="rp" id="rp"></div></div>
 <div class="wrap cls"><section class="cp" id="clsS" aria-label="How the card plays"></section><section class="cp" id="clsC" aria-label="Career"></section></div>
 </main>
-<footer class="band" style="border-top:1px solid var(--line);margin-top:24px"><div class="wrap small mut" style="max-width:80ch">
- <p style="margin:0 0 8px"><b style="color:var(--ink)">How it works.</b> Each season's rates (strikeouts, walks, homers, BABIP, extra-base hits) are compared with that year's league, run back through the game engine's at-bat curves, and mapped to card ratings by a model fitted on about 3,300 real Perfect Team cards. Ratings land within about ±15 of real cards at the same overall. The overall, release month and power-creep curve are yours to move. Unofficial fan tool, not affiliated with Out of the Park Developments.</p>
- <p style="margin:0 0 8px"><b style="color:var(--ink)">Season and career class.</b> A season's stock overall is graded on a full workload (a short season is filled out with bench-level play), then levelled against full seasons of the same role within five years either side, so about 1 full season in 100 is Perfect, 3 or 4 Diamond and 12 Gold in every era. A career's overall is halfway between its best 7 seasons and its best 15, with a missing year counted as 40. The profile shows where a card's value comes from, in points of wOBA against the typical card at the same overall. Fielding quality is not in the data, so glove-first players grade on the bat alone.</p>
- <p style="margin:0 0 8px"><b style="color:var(--ink)">Fielding.</b> Defense comes from the Lahman fielding tables: each season's plays, errors, outfield assists, catcher caught-stealing and passed balls, and double plays are measured against the league at that position that year, turned into runs, and scaled so a regular's spread matches modern fielding metrics (about 9 runs a season at shortstop). Runs are per full season, shrunk toward average for part-time play. A spot's rating moves 2.5 points per run, and a run is worth about 2 points of wOBA in the profile. Range from box-score totals cannot see a staff's strikeouts or ground-ball mix, so single seasons are rough.</p>
- <p style="margin:0 0 8px"><b style="color:var(--ink)">Types.</b> The value type names the skill that adds the most against a typical card at the same overall and the one that costs the most (at least 10 points of wOBA for hitters, 5 for pitchers). The split type is the card's gap between right- and left-handed opponents: even under 20 points for hitters (15 for pitchers), extreme from 45 (35), reverse when the gap runs against the player's own hand, two-faced when a strength against one hand is a hole against the other. An oddball has a quirky split, a value type held by fewer than 1 season in 100, or a lopsided profile (a plus and a minus each four times the threshold).</p>
- <p style="margin:0">Season statistics: Lahman Baseball Database / Chadwick Baseball Databank (CC BY-SA 3.0). Split statistics: the information used here was obtained free of charge from and is copyrighted by Retrosheet, www.retrosheet.org.</p>
-</div></footer>
+<footer class="small mut" style="text-align:center;padding:18px 16px 28px;font-size:11px;line-height:1.5">Season statistics: Lahman Baseball Database / Chadwick Baseball Databank (CC BY-SA 3.0). Split statistics: the information used here was obtained free of charge from and is copyrighted by Retrosheet, www.retrosheet.org. WAR: Baseball-Reference.</footer>
+
 
 <style>
 .ev{border-top:1px solid var(--line)}
@@ -812,7 +807,6 @@ function front(c,t,p){const nm=p[0];const H=cur.kind==='H';const pos=H?POSN[cur.
   pt.innerHTML=`<div class="scene">${sceneSVG(r,pose,tc)}<div class="rays"></div><svg class="fig" viewBox="0 0 200 300"><use filter="url(#shade)" href="#${pose}"${flip?' transform="translate(200 0) scale(-1 1)"':''}/></svg></div>
    <div class="script">${esc(scriptName(cur.inp.team,cur.y))}</div><div class="plate"><b>${st.ovr}</b></div><div class="tierchip">${t[0].toUpperCase()}</div>
    <div class="scroll2"><svg viewBox="0 0 300 60" preserveAspectRatio="none"><use href="#rib"/></svg><div class="nm"><b>${esc(nm)}</b><span>${line2}</span></div></div>${ornSVG(t[0],tc)}<div class="litho"></div><div class="foil"></div>`;
-  $('under').innerHTML=`<span class="chip"><i class="sw" style="background:linear-gradient(135deg,${tc[0]} 50%,${tc[1]} 50%)"></i>${esc(LEAGUEN[cur.inp.team]||cur.inp.team)}</span><button class="cpy" id="cpy" aria-label="Copy link">Link</button>`;
   requestAnimationFrame(fitScript);
   // the season's real line, under card and ratings
   const ic=cur.inp.c,cell=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;let ln='';
@@ -1118,24 +1112,24 @@ function randomAt(target,kind){if(!D)return null;if(!POOL){POOL={H:[],P:[]};for(
 const clampO=v=>Math.max(40,Math.min(105,Math.round(+v||80)));
 // ---- finder: tier + position + type -> a list, or a random card from it ----
 const FAMS={H:['Power','BABIP','Avoid K','Eye','Glove','-'],P:['Stuff','pBABIP','Control','pHR','-']};
-const FF={tier:3,pos:'H*',fam:'',st:''};
+const FF={tier:-1,pos:'H*',fam:'',st:''};   // tier -1 = any
 const fKind=()=>FF.pos==='P*'||FF.pos==='SP'||FF.pos==='RP'?'P':'H';
 const famLab=(k,f)=>f==='-'?'Even (no single carry)':CN[k][f][0];
-function fFilter(){return {tier:String(FF.tier),pos:FF.pos,vt:FF.fam?'c:'+FF.fam:'',st:FF.st}}
+function fFilter(){return {tier:FF.tier<0?'':String(FF.tier),pos:FF.pos,vt:FF.fam?'c:'+FF.fam:'',st:FF.st}}
 function fPool(){return EX?EX.L[fKind()].filter(r=>exMatch(r,false,fFilter())):null}
 function paintFinder(){const k=fKind();
-  $('fTier').innerHTML=TIERS.map((t,i)=>`<button data-t="${i}" aria-pressed="${i===FF.tier}" style="background:${t[3]};color:${t[4]}">${t[0]}</button>`).join('');
+  $('fTier').innerHTML=`<option value="-1"${FF.tier<0?' selected':''}>Any</option>`+TIERS.map((t,i)=>`<option value="${i}"${i===FF.tier?' selected':''}>${t[0]}</option>`).join('');{const t=FF.tier<0?null:TIERS[FF.tier],s=$('fTier').style;s.background=t?t[3]:'';s.color=t?t[4]:'';s.borderColor=t?t[5]:''}
   $('fPos').innerHTML=`<option value="H*"${FF.pos==='H*'?' selected':''}>Any hitter</option>${POSES.map(p=>opt(p,p,FF.pos)).join('')}<option value="P*"${FF.pos==='P*'?' selected':''}>Any pitcher</option>${opt('SP','SP',FF.pos)}${opt('RP','RP',FF.pos)}`;
   $('fFam').innerHTML=opt('','Any',FF.fam)+FAMS[k].map(f=>opt(f,famLab(k,f),FF.fam)).join('');
   $('fSt').innerHTML=opt('','Any',FF.st)+[['Even','Even'],['b:Strong','Strong'],['b:Extreme','Extreme'],['Strong vR',stLab(k,'Strong vR')],['Strong vL',stLab(k,'Strong vL')],['Extreme vR',stLab(k,'Extreme vR')],['Extreme vL',stLab(k,'Extreme vL')],['q','Quirky (reverse or two-faced)']].map(([v,l])=>opt(v,l,FF.st)).join('');
-  const t=TIERS[FF.tier],g=$('genBtn').style;g.setProperty('--tier',t[3]);g.setProperty('--tierInk',t[4]);g.setProperty('--tierD',t[5]);$('genBtn').firstChild.textContent='Random '+t[0];
+  const t=FF.tier<0?['','','','#1f2937','#ffffff','#0b0f19']:TIERS[FF.tier],g=$('genBtn').style;g.setProperty('--tier',t[3]);g.setProperty('--tierInk',t[4]);g.setProperty('--tierD',t[5]);$('genBtn').firstChild.textContent='Random';
   fCount()}
 function fCount(){const P=fPool();$('fCount').textContent=P?P.length.toLocaleString():'…';$('genBtn').disabled=$('fList').disabled=!!P&&!P.length}
-$('fTier').addEventListener('click',e=>{const b=e.target.closest('button');if(b){FF.tier=+b.dataset.t;paintFinder()}});
+$('fTier').addEventListener('change',e=>{FF.tier=+e.target.value;paintFinder()});
 $('fPos').addEventListener('change',e=>{const was=fKind();FF.pos=e.target.value;if(fKind()!==was){FF.fam='';FF.st=''}paintFinder()});
 $('fFam').addEventListener('change',e=>{FF.fam=e.target.value;fCount()});
 $('fSt').addEventListener('change',e=>{FF.st=e.target.value;fCount()});
-$('fList').addEventListener('click',()=>{const k=fKind();Object.assign(X,{kind:k,tier:String(FF.tier),pos:FF.pos==='H*'||FF.pos==='P*'?'':FF.pos,vt:FF.fam?'c:'+FF.fam:'',st:FF.st,dec:'',shape:'',odd:false,q:'',sort:'o',n:100});setTab('seasons');$('ex').scrollIntoView({behavior:'smooth',block:'start'})});
+$('fList').addEventListener('click',()=>{const k=fKind();Object.assign(X,{kind:k,tier:FF.tier<0?'':String(FF.tier),pos:FF.pos==='H*'||FF.pos==='P*'?'':FF.pos,vt:FF.fam?'c:'+FF.fam:'',st:FF.st,dec:'',shape:'',odd:false,q:'',sort:'o',n:100});setTab('seasons');$('ex').scrollIntoView({behavior:'smooth',block:'start'})});
 paintFinder();
 let fWait=false;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1148,7 +1142,6 @@ $('genBtn').addEventListener('click',()=>{if(!D)return;if(!EX){fWait=true;$('sta
     setTimeout(()=>{box.classList.remove('rev');$('rp').classList.remove('rev');$('qp').classList.remove('rev')},2200)};
   const bench=document.querySelector('.bench');if(bench.getBoundingClientRect().top>innerHeight*.6)bench.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
   if(RM){go();return}box.classList.add('out');setTimeout(go,430)});
-document.addEventListener('click',async e=>{if(e.target.id!=='cpy')return;const b=e.target;try{await navigator.clipboard.writeText(location.href);b.textContent='Copied'}catch(err){b.textContent=location.href}setTimeout(()=>b.textContent='Copy link',1800)});
 if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!RM){const vc=$('pt');
   vc.addEventListener('pointermove',e=>{const b=vc.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;vc.classList.add('tilt');
     vc.style.setProperty('--ry',((x-.5)*12).toFixed(2)+'deg');vc.style.setProperty('--rx',((.5-y)*10).toFixed(2)+'deg');vc.style.setProperty('--mx',(x*100).toFixed(1)+'%');vc.style.setProperty('--my',(y*100).toFixed(1)+'%')});
