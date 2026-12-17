@@ -430,7 +430,7 @@ __CORE__
 <script>
 {
 const M=__MODEL__;
-const TIERS=[['Iron',40,59,'#8a9099','#111','#4a5058'],['Bronze',60,69,'#c07a46','#1b0d00','#6e3d1d'],['Silver',70,79,'#c3ccd4','#111','#7d8894'],['Gold',80,89,'#e3b52f','#2a1d00','#8a6a0a'],['Diamond',90,99,'#4cc4ee','#002433','#1a6f93'],['Perfect',100,105,'#e2365f','#fff','#7d1230']];
+const TIERS=[['Iron',40,59,'#8a9099','#111','#4a5058'],['Bronze',60,69,'#c07a46','#1b0d00','#6e3d1d'],['Silver',70,79,'#c3ccd4','#111','#7d8894'],['Gold',80,89,'#e3b52f','#2a1d00','#8a6a0a'],['Diamond',90,99,'#4cc4ee','#002433','#1a6f93'],['Perfect',100,105,'#c837d8','#fff','#5e1468']];
 const TYPE_NAMES={'2':'Negro Leagues','3':'Rookie','4':'All-Time Greats','5':'Historical All-Star','6':'Type 6','7':'Snapshot','8':'Unsung Heroes','9':'Hardware Heroes','10':'Veteran Presence'};
 const MONTHS=['Mar 2026','Apr 2026','May 2026','Jun 2026','Jul 2026','Aug 2026','Sep 2026','Oct 2026','Nov 2026','Dec 2026','Jan 2027','Feb 2027','Mar 2027'];
 const TEAMS=n=>n;
@@ -493,7 +493,7 @@ function render(){if(!cur)return;const c=card(),t=tierOf(st.ovr),p=cur.p,R=docum
   $('ovrV').textContent=st.ovr;$('moV').textContent=MONTHS[st.mo];
   front(c,t,p);value(c);try{history.replaceState(null,'','#'+[cur.id,cur.y,cur.kind,st.ovr,st.mo].join('-'))}catch(e){}}
 const POSFULL={'SP':'Starter','RP':'Reliever','CL':'Closer'};
-function bc(v){return 'var(--tier)'}
+function bc(v){return '#aeb8c2'} // neutral: tier colour only marks tier
 let RK=0;function rr(lab,v,extra='',cls=''){const k=RK++;return `<div class="rr ${cls}"><div class="t"><span>${lab}</span><span data-v="${k}">${v}</span></div><div class="b"><i data-b="${k}" style="width:${Math.min(100,v/250*100)}%;background:${bc(v)}"></i></div>${extra}</div>`}
 let RSIG='';
 function sc(v,p){const k=RK++;return `<div class="sc"><b data-v="${k}">${v}</b><div class="b"><i data-b="${k}" style="width:${Math.min(100,v/250*100)}%;background:${bc(v)}"></i></div>${p!=null?`<span class="pp" style="color:${pcol(p)}">${ord(p)}</span>`:'<span class="pp"></span>'}</div>`}
@@ -502,7 +502,7 @@ const HSTAT={'Contact':[s=>s.AVG,1],'Gap':[s=>s.XB,1],'Power':[s=>s.HR,1],'Eye':
 const PSTAT={'Stuff':[s=>s.K,1],'Control':[s=>s.BB,-1],'pHR':[s=>s.HR,-1],'pBABIP':[s=>s.BABIP,-1]};
 function spct(r,sd){const i=cur.inp,m=(cur.kind==='H'?HSTAT:PSTAT)[r];if(!m)return null;const s=sd==='R'?i.sR:i.sL;if(!s)return null;return pctOf(dist(cur.kind,cur.y,sd),m[0],m[0](s),m[1])}
 
-const TIERB={Iron:'linear-gradient(160deg,#a3a9b1,#6d737b 55%,#8a9099)',Bronze:'linear-gradient(160deg,#dc9862,#a5622f 55%,#c07a46)',Silver:'linear-gradient(160deg,#eef1f4,#aeb8c1 55%,#d2d9df)',Gold:'linear-gradient(160deg,#f6d35c,#c4951a 55%,#e3b52f)',Diamond:'linear-gradient(160deg,#9ae2f8,#2f9fcd 55%,#6ccff2)',Perfect:'linear-gradient(160deg,#f2638a,#b51c44 55%,#e2365f)'};
+const TIERB={Iron:'linear-gradient(160deg,#a3a9b1,#6d737b 55%,#8a9099)',Bronze:'linear-gradient(160deg,#dc9862,#a5622f 55%,#c07a46)',Silver:'linear-gradient(160deg,#eef1f4,#aeb8c1 55%,#d2d9df)',Gold:'linear-gradient(160deg,#f6d35c,#c4951a 55%,#e3b52f)',Diamond:'linear-gradient(160deg,#9ae2f8,#2f9fcd 55%,#6ccff2)',Perfect:'linear-gradient(160deg,#e07ae9,#9c1fb0 55%,#c837d8)'};
 const TIERG={Iron:'linear-gradient(135deg,#b0b6be,#6d737b 35%,#4a5058 60%,#8a9099)',
  Bronze:'linear-gradient(135deg,#f3c094,#c07a46 30%,#6e3d1d 55%,#e0a070 78%,#8a4f26)',
  Silver:'linear-gradient(135deg,#ffffff,#c3ccd4 28%,#7d8894 52%,#eef2f5 74%,#9aa4ae)',
@@ -563,7 +563,7 @@ function sceneSVG(r,pose,tc){const tod=pk(r,['day','day','day','dusk','night','n
   return `<svg class="bg" viewBox="0 0 100 128" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${o}</svg>`}
 const eraOf=y=>y<1920?'tobacco':y<1946?'deco':y<1980?'painted':'modern';
 // ornament frame drawn over the card border, one kit per tier
-function ornSVG(tier,tc){const G={Iron:['#c4cad1','#5a6069'],Bronze:['#f2c08f','#7a431c'],Silver:['#ffffff','#7d8894'],Gold:['#fff0a0','#9a7410'],Diamond:['#e8fcff','#2a8fbf'],Perfect:['#ffd166','#e2365f']}[tier];
+function ornSVG(tier,tc){const G={Iron:['#c4cad1','#5a6069'],Bronze:['#f2c08f','#7a431c'],Silver:['#ffffff','#7d8894'],Gold:['#fff0a0','#9a7410'],Diamond:['#e8fcff','#2a8fbf'],Perfect:['#ffd166','#c837d8']}[tier];
   // everything is clipped to the border band: the card edge minus the picture window
   const W=[6,6,94,121];
   const d=`<defs><linearGradient id="og" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${G[0]}"/><stop offset=".5" stop-color="${G[1]}"/><stop offset="1" stop-color="${G[0]}"/></linearGradient>
@@ -970,6 +970,13 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!RM){const vc=$('pt')
 load();
 }
 </script>
+<style>
+/* colour system (12-17): tier colours only mean tier; every data panel dark; neutral rating bars; green good / red bad; plain-ink headings */
+.cp,.adj{color-scheme:dark;--bg:#0d1420;--ink:#e8edf2;--mut:#9aa8b4;--line:#2a3542;--panel:#1a2430;--pos:#5fd38a;--neg:#ff7b72;color:var(--ink)}
+.cp{background:#0d1420}
+.adj>summary,.adj .ctl{background:#0d1420!important;color:var(--ink)}
+.rp h3,.rr.prim .t,.mn.prim span,.mn.prim b{color:#f2f4f7!important}
+</style>
 <script>{/* desktop layout: splits panel moves to its own column at 1100px+ and back into "Adjust the card" below that */
 const mq=matchMedia('(min-width:1100px)'),bench=document.querySelector('main .bench'),adj=document.getElementById('adj'),rp=document.getElementById('rp');
 if(bench&&adj&&rp){const d=document.createElement('div');d.id='rpd';bench.appendChild(d);
