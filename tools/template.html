@@ -298,6 +298,18 @@ input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--tier)}
 .sx td.lg{color:var(--mut);border-left:1px solid var(--line)}
 .sub{font-size:12px;color:var(--mut);display:block;font-weight:400}
 </style>
+<style>
+/* desktop layout (12-17): card | ratings over adjust | splits; class panels side by side. Phones unchanged. */
+@media(min-width:1100px){
+main .bench{grid-template-columns:minmax(0,340px) minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto 1fr;align-items:start}
+main .bench .cardbox{grid-column:1;grid-row:1/3}
+main .bench #qp{grid-column:2;grid-row:1}
+main .bench .adj{grid-column:2!important;grid-row:2;margin:0}
+main .bench #rpd{grid-column:3;grid-row:1/3}
+main .bench #rpd #rp{margin-top:0!important}
+main .wrap.cls{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)!important}
+}
+</style>
 <main class="band" style="padding-top:10px"><div class="wrap bench">
  <div class="cardbox"><div class="vc" id="pt"><div class="foot">Loading…</div></div></div>
  <div class="rp qp" id="qp"></div>
@@ -954,5 +966,10 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!RM){const vc=$('pt')
   vc.addEventListener('pointerleave',()=>{vc.classList.remove('tilt');for(const k of ['--rx','--ry','--mx','--my'])vc.style.removeProperty(k)})}
 load();
 }
+</script>
+<script>{/* desktop layout: splits panel moves to its own column at 1100px+ and back into "Adjust the card" below that */
+const mq=matchMedia('(min-width:1100px)'),bench=document.querySelector('main .bench'),adj=document.getElementById('adj'),rp=document.getElementById('rp');
+if(bench&&adj&&rp){const d=document.createElement('div');d.id='rpd';bench.appendChild(d);
+const place=()=>{if(mq.matches)d.appendChild(rp);else adj.appendChild(rp)};place();mq.addEventListener('change',place);}}
 </script>
 </body></html>
